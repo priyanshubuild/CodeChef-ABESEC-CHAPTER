@@ -18,7 +18,7 @@ em { font-family: Georgia, serif; font-weight: 400; }
 .button-link:hover { background: #e4a172; }
 .keyboard-skip { position: fixed; top: -100px; left: 15px; z-index: 200; background: #d88952; color: #111; padding: 12px; }
 .keyboard-skip:focus { top: 15px; }
-.chapter-nav { position: fixed; z-index: 100; top: 0; left: 0; right: 0; height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(20px, 4vw, 72px); background: rgba(15,15,15,.92); border-bottom: 1px solid #ffffff19; backdrop-filter: blur(12px); }
+.chapter-nav { position: fixed; z-index: 100; top: 0; left: 0; right: 0; height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(20px, 4vw, 72px); background: rgba(15,15,15,.92); border-bottom: 1px solid #ffffff19; }
 .chapter-brand { display: flex; gap: 12px; align-items: center; font-size: 11px; letter-spacing: .12em; white-space: nowrap; }
 .chapter-brand img { width: 42px; height: 36px; object-fit: contain; }
 .chapter-brand b { color: #dc8b55; }
