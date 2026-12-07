@@ -22,12 +22,12 @@ const Offering = () => {
     {
       title: "Innovation\nHub",
       desc: "A collaborative space where wild ideas turn into reality. We provide the resources, peer support, and brainstorming sessions needed to launch your next big project.",
-      img: "/COC3.JPG"
+      img: "/event-photos/COC3.jpg"
     },
     {
       title: "Community\nEvents",
       desc: "Join a thriving network of tech enthusiasts. From casual meetups to tech talks and networking nights, we foster a culture of sharing knowledge and growing together.",
-      img: "/COC1.JPG"
+      img: "/event-photos/COC1.jpg"
     },
   ];
 

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import ParticleMotto from './ParticleMotto';
 
 const LAST = 317;
-const POINTS = [[0, 0], [.08, 12], [.23, 80], [.34, 112], [.43, 142], [.69, 220], [.77, 265], [.82, 275], [.94, 317], [1, 317]];
+const POINTS = [[0, 0], [.08, 12], [.23, 80], [.34, 112], [.43, 142], [.69, 220], [.77, 265], [.82, 275], [.97, 317], [1, 317]];
 const frameURL = (index) => `/macbook-sequence/laptop-${String(index).padStart(4, '0')}.webp`;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 function frameAt(progress) {
@@ -11,7 +11,8 @@ function frameAt(progress) {
     if (progress <= POINTS[i][0]) {
       const [p0, f0] = POINTS[i - 1];
       const [p1, f1] = POINTS[i];
-      return clamp(Math.round(f0 + (progress - p0) / (p1 - p0) * (f1 - f0)), 0, LAST);
+      // Keep the fractional frame so the closing 20 images have smooth in-between poses.
+      return clamp(f0 + (progress - p0) / (p1 - p0) * (f1 - f0), 0, LAST);
     }
   }
   return LAST;
@@ -32,6 +33,7 @@ export default function SequenceHero() {
   const poster = useRef(null);
   const cache = useRef(new Map());
   const pending = useRef(new Set());
+  const unavailable = useRef(new Set());
   const current = useRef(0);
   const drawn = useRef(-1);
   const direction = useRef(1);
@@ -55,6 +57,11 @@ export default function SequenceHero() {
     const posterElement = poster.current;
     const memory = cache.current;
     const inFlight = pending.current;
+    const missing = unavailable.current;
+    const retries = new Map();
+    const mobile = window.matchMedia('(max-width: 700px)').matches;
+    const cacheLimit = mobile ? 7 : 14;
+    const concurrency = mobile ? 2 : 4;
     let raf = 0;
     let lastWidth = 0;
     let lastHeight = 0;
@@ -63,7 +70,7 @@ export default function SequenceHero() {
       const element = canvas.current;
       if (!element) return;
       const rect = element.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.5, 1920 / Math.max(1, rect.width));
+      const ratio = Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.5, 1920 / Math.max(1, rect.width));
       const width = Math.max(1, Math.round(rect.width * ratio));
       const height = Math.max(1, Math.round(rect.height * ratio));
       if (element.width !== width || element.height !== height) {
@@ -71,36 +78,47 @@ export default function SequenceHero() {
         element.height = height;
         force = true;
       }
-      const available = [...memory.keys()].sort((a, b) => Math.abs(a - current.current) - Math.abs(b - current.current))[0];
+      const first = Math.floor(current.current);
+      const second = Math.min(LAST, first + 1);
+      const blending = current.current >= 297 && memory.has(first) && memory.has(second);
+      const available = blending ? first : [...memory.keys()].sort((a, b) => Math.abs(a - current.current) - Math.abs(b - current.current))[0];
       if (available === undefined || (!force && drawn.current === available && lastWidth === width && lastHeight === height)) return;
       const context = element.getContext('2d', { alpha: true });
       context.clearRect(0, 0, width, height);
       context.drawImage(memory.get(available), 0, 0, width, height);
+      if (blending) {
+        context.globalAlpha = current.current - first;
+        context.drawImage(memory.get(second), 0, 0, width, height);
+        context.globalAlpha = 1;
+      }
       if (poster.current) poster.current.style.opacity = '0';
-      drawn.current = available;
+      drawn.current = blending ? current.current : available;
       lastWidth = width;
       lastHeight = height;
     };
     const trim = () => {
-      if (memory.size <= 14) return;
-      const keep = [...memory.keys()].sort((a, b) => Math.abs(a - current.current) - Math.abs(b - current.current)).slice(0, 12);
+      if (memory.size <= cacheLimit) return;
+      const keep = [...memory.keys()].sort((a, b) => Math.abs(a - current.current) - Math.abs(b - current.current)).slice(0, cacheLimit - 1);
       for (const key of memory.keys()) if (!keep.includes(key) && key !== drawn.current) memory.delete(key);
     };
     const pump = () => {
       if (!active.current) return;
-      const target = current.current;
-      const order = [target];
-      for (let d = 1; d <= 10; d++) {
+      const target = Math.round(current.current);
+      const order = [target, Math.floor(current.current), Math.ceil(current.current)];
+      for (let d = 1; d <= (mobile ? 3 : 7); d++) {
         order.push(clamp(target + d * direction.current, 0, LAST));
-        if (d <= 3) order.push(clamp(target - d * direction.current, 0, LAST));
+        if (d <= 2) order.push(clamp(target - d * direction.current, 0, LAST));
       }
       for (const index of order) {
-        if (inFlight.size >= 4) break;
-        if (memory.has(index) || inFlight.has(index)) continue;
+        if (inFlight.size >= concurrency) break;
+        if (memory.has(index) || inFlight.has(index) || missing.has(index)) continue;
         inFlight.add(index);
         const img = new Image();
         img.decoding = 'async';
-        img.onload = () => {
+        img.onload = async () => {
+          try {
+            await Promise.race([img.decode(), new Promise((resolve) => setTimeout(resolve, 900))]);
+          } catch { /* The loaded image can still be drawn. */ }
           inFlight.delete(index);
           if (!alive.current) return;
           memory.set(index, img);
@@ -110,7 +128,11 @@ export default function SequenceHero() {
         };
         img.onerror = () => {
           inFlight.delete(index);
-          if (alive.current && index === target && !memory.size) setFailed(true);
+          const attempts = (retries.get(index) || 0) + 1;
+          retries.set(index, attempts);
+          if (attempts >= 2) missing.add(index);
+          if (alive.current && index === target && !memory.size && attempts >= 2) setFailed(true);
+          if (alive.current) pump();
         };
         img.src = frameURL(index);
       }
@@ -120,7 +142,7 @@ export default function SequenceHero() {
       const el = section.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const nextProgress = clamp(-rect.top / Math.max(1, rect.height - window.innerHeight), 0, 1);
+      const nextProgress = clamp(-rect.top / Math.max(1, rect.height - (el.firstElementChild?.clientHeight || window.innerHeight)), 0, 1);
       const next = frameAt(nextProgress);
       direction.current = next >= current.current ? 1 : -1;
       current.current = next;
@@ -147,6 +169,8 @@ export default function SequenceHero() {
       window.removeEventListener('resize', scroll);
       cancelAnimationFrame(raf);
       memory.clear();
+      inFlight.clear();
+      missing.clear();
       if (posterElement) posterElement.style.opacity = '1';
     };
   }, [reduced]);

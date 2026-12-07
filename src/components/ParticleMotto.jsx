@@ -54,6 +54,10 @@ export default function ParticleMotto({ reduced }) {
     let fontsLoaded = false;
     let lastScatter = 0;
     let lastImpulse = 0;
+    const mobile = window.matchMedia('(max-width: 700px)').matches;
+    const spacing = mobile ? 4.4 : STEP;
+    const dotSize = mobile ? 4.25 : DOT_SIZE;
+    let visible = true;
     const sprites = {
       [IVORY]: makeDot(IVORY), [COPPER]: makeDot(COPPER),
       pearl: makeDot(IVORY, true), ember: makeDot(COPPER, true),
@@ -61,7 +65,7 @@ export default function ParticleMotto({ reduced }) {
 
     const paint = () => {
       ctx.clearRect(0, 0, surface.width, surface.height);
-      const size = Math.max(1, ratio * DOT_SIZE);
+      const size = Math.max(1, ratio * dotSize);
       for (const dot of particles.current) {
         ctx.globalAlpha = dot.opacity;
         ctx.drawImage(sprites[dot.sprite], (dot.x + PADDING) * ratio, (dot.y + PADDING) * ratio, size, size);
@@ -71,7 +75,7 @@ export default function ParticleMotto({ reduced }) {
 
     const draw = () => {
       frame.current = 0;
-      if (disposed || !playing.current) return;
+      if (disposed || !playing.current || !visible) return;
       let movement = 0;
       let moving = 0;
       for (const dot of particles.current) {
@@ -106,7 +110,7 @@ export default function ParticleMotto({ reduced }) {
     const rebuild = () => {
       if (disposed) return;
       const box = title.getBoundingClientRect();
-      ratio = Math.min(devicePixelRatio || 1, 1.75);
+      ratio = Math.min(devicePixelRatio || 1, mobile ? 1 : 1.75);
       surface.width = Math.round((box.width + PADDING * 2) * ratio);
       surface.height = Math.round((box.height + PADDING * 2) * ratio);
       const mask = document.createElement('canvas');
@@ -126,8 +130,8 @@ export default function ParticleMotto({ reduced }) {
       }
       const { data, width, height } = pen.getImageData(0, 0, mask.width, mask.height);
       const next = [];
-      for (let y = 0; y < height; y += STEP) {
-        for (let x = 0; x < width; x += STEP) {
+      for (let y = 0; y < height; y += spacing) {
+        for (let x = 0; x < width; x += spacing) {
           const px = (Math.floor(y) * width + Math.floor(x)) * 4;
           const coverage = data[px + 3];
           if (coverage < 32) continue;
@@ -215,6 +219,11 @@ export default function ParticleMotto({ reduced }) {
     document.fonts.ready.then(() => { fontsLoaded = true; rebuild(); });
     const resize = new ResizeObserver(() => { if (fontsLoaded) rebuild(); });
     resize.observe(title);
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && document.visibilityState === 'visible';
+      if (visible && playing.current && !frame.current) frame.current = requestAnimationFrame(draw);
+    });
+    visibility.observe(title);
     title.addEventListener('pointerenter', hover);
     title.addEventListener('pointermove', hover);
     title.addEventListener('pointerleave', leave);
@@ -228,6 +237,7 @@ export default function ParticleMotto({ reduced }) {
       disposed = true;
       cancelAnimationFrame(frame.current);
       resize.disconnect();
+      visibility.disconnect();
       title.removeEventListener('pointerenter', hover);
       title.removeEventListener('pointermove', hover);
       title.removeEventListener('pointerleave', leave);

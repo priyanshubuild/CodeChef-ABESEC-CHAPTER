@@ -3,7 +3,7 @@ export const eventDetails = {
   '/events/codeclash-2024': {
     label: 'COMPETITIVE PROGRAMMING',
     description: 'A coding competition built around algorithms, data structures, problem solving, speed, and precision. Participants worked through a series of challenges in a competitive setting.',
-    photos: ['COC1.JPG', 'COC2.JPG', 'COC3.JPG', 'COC4.jpeg', 'COC5.jpeg', 'COC6.JPG'],
+    photos: ['event-photos/COC1.jpg', 'event-photos/COC2.jpg', 'event-photos/COC3.jpg', 'COC4.jpeg', 'COC5.jpeg', 'event-photos/COC6.jpg'],
   },
   '/events/rust-ed': {
     label: 'RUST / WORKSHOP',

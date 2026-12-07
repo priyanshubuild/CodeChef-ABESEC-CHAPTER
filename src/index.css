@@ -115,9 +115,9 @@ em { font-family: Georgia, serif; font-weight: 400; }
   .chapter-nav { height: 64px; } .chapter-brand img { width: 34px; } .chapter-brand span { font-size: 10px; } .nav-toggle { display: block; font-size: 12px; }
   .chapter-nav nav { display: none; position: absolute; top: 64px; left: 0; right: 0; background: #161514; border-bottom: 1px solid #624b3d; padding: 25px; flex-direction: column; gap: 0; }
   .chapter-nav nav.nav-open { display: flex; } .chapter-nav nav a, .chapter-nav nav .nav-session { padding: 13px 0; font-size: 18px; text-align: left; }
-  .sequence-hero { height: 430vh; } .sequence-stage { min-height: 0; } .sequence-reduced { height: 100svh; min-height: 600px; }
+  .sequence-hero { height: 430svh; } .sequence-stage { height: 100svh; min-height: 0; } .sequence-reduced { height: 100svh; min-height: 600px; }
   .sequence-intro { top: 110px; left: 24px; right: 24px; } .sequence-intro h1 { font-size: clamp(34px,10vw,58px); margin: 15px 0; } .sequence-intro p { font-size: 13px; max-width: 320px; } .sequence-intro .text-link { font-size: 12px; }
-  .sequence-image { width: 175vw; transform: translate(-50%, -23%); } .sequence-meta { bottom: 25px; font-size: 8px; } .sequence-meta span:last-child { display: none; } .sequence-skip { top: auto; bottom: 62px; right: 24px; }
+  .sequence-image { width: 110vw; transform: translate(-50%, -23%); } .sequence-meta { bottom: 25px; font-size: 8px; } .sequence-meta span:last-child { display: none; } .sequence-skip { top: auto; bottom: 62px; right: 24px; }
   .chapter-introduction, .achievement-preview, .contact-layout, .site-footer { grid-template-columns: 1fr; gap: 30px; } .chapter-introduction .section-index { grid-column: auto; }
   .featured-events,.archive-grid,.people-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 15px; } .featured-events .event-tile:first-child { grid-column: 1/-1; } .featured-events .event-tile:first-child .event-image { aspect-ratio: 16/10; }
   .section-heading { align-items: start; flex-direction: column; margin-bottom: 35px; } .event-caption h2,.event-caption h3 { font-size: 15px; }

@@ -102,6 +102,8 @@ const Particles = ({
   const mouseRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
+    // The decorative WebGL layer costs a continuous render loop on older phones.
+    if (window.matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches) return;
     const container = containerRef.current;
     if (!container) return;
 

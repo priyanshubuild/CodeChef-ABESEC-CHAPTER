@@ -589,6 +589,21 @@ body, button, input, textarea { font-family: inherit; }
   .site-footer .footer-main { padding-bottom: 55px; }
   .site-footer { padding-bottom: calc(115px + env(safe-area-inset-bottom)); }
 }
+/* Keep the glass edge treatment while avoiding many full-card blur passes on phones. */
+@media (max-width: 700px) {
+  .chapter-introduction, .editorial-band, .achievement-preview,
+  .events-opening, .team-opening, .achievements-opening,
+  .event-frame, .portrait-card, .achievement-feature,
+  .chapter-nav .chapter-brand {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .chapter-nav .glass-nav {
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+  }
+  #main-content::before { animation: none; }
+}
 @media (max-width: 370px) {
   .chapter-nav .glass-nav a { font-size: 8.5px; padding-inline: 1px; }
   .chapter-nav .glass-nav a:nth-child(4) { font-size: 8px; letter-spacing: -.045em; }

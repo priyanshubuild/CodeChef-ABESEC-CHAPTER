@@ -336,7 +336,7 @@ class App {
       { image: `/rust4.webp?grayscale`, text: '' },
       { image: `/rust6.webp?grayscale`, text: '' },
       { image: `/hn2.webp?grayscale`, text: '' },
-      { image: `/COC1.JPG?grayscale`, text: '' },
+      { image: `/event-photos/COC1.jpg?grayscale`, text: '' },
       { image: `/TERROR1.webp?grayscale`, text: '' },
       { image: `/OUAC1.webp?grayscale`, text: '' },
       { image: `/OUAC2.webp?grayscale`, text: '' },

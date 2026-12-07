@@ -15,12 +15,12 @@ import { useNavigate } from 'react-router-dom';
 
 
 const eventImages = [
-  "/COC1.JPG",
-  "/COC2.JPG",
-  "/COC3.JPG",
+  "/event-photos/COC1.jpg",
+  "/event-photos/COC2.jpg",
+  "/event-photos/COC3.jpg",
   "/COC4.jpeg",
   "/COC5.jpeg",
-  "/COC6.JPG",
+  "/event-photos/COC6.jpg",
 ];
 
 const CodeClash2024Page = () => {
