@@ -70,7 +70,7 @@ export default function SequenceHero() {
       const element = canvas.current;
       if (!element) return;
       const rect = element.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.5, 1920 / Math.max(1, rect.width));
+      const ratio = Math.min(window.devicePixelRatio || 1, mobile ? 2 : 1.5, 1920 / Math.max(1, rect.width));
       const width = Math.max(1, Math.round(rect.width * ratio));
       const height = Math.max(1, Math.round(rect.height * ratio));
       if (element.width !== width || element.height !== height) {
@@ -84,6 +84,9 @@ export default function SequenceHero() {
       const available = blending ? first : [...memory.keys()].sort((a, b) => Math.abs(a - current.current) - Math.abs(b - current.current))[0];
       if (available === undefined || (!force && drawn.current === available && lastWidth === width && lastHeight === height)) return;
       const context = element.getContext('2d', { alpha: true });
+      if (!context) return;
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = 'high';
       context.clearRect(0, 0, width, height);
       context.drawImage(memory.get(available), 0, 0, width, height);
       if (blending) {

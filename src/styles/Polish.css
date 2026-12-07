@@ -221,7 +221,7 @@ body, button, input, textarea { font-family: inherit; }
 .sequence-tagline { position: relative; width: max-content; max-width: 100%; cursor: crosshair; }
 .sequence-tagline:focus-visible { outline: 2px solid #e6aa80; outline-offset: 8px; border-radius: 6px; }
 .sequence-tagline.motto-ready > .motto-line {
-  opacity: .42;
+  opacity: 0;
   background: linear-gradient(112deg, transparent 8%, rgba(255,255,255,.06) 27%, rgba(255,255,255,.38) 43%, rgba(255,255,255,.04) 59%, transparent 76%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -560,20 +560,28 @@ body, button, input, textarea { font-family: inherit; }
   .chapter-nav .nav-toggle { display: none; }
   .chapter-nav .glass-nav {
     display: flex; position: fixed; top: auto; right: auto;
-    bottom: max(12px, env(safe-area-inset-bottom)); left: 50%;
+    bottom: max(16px, calc(env(safe-area-inset-bottom) + 8px)); left: 50%;
     flex-direction: row; align-items: center; justify-content: space-between;
     width: min(570px, calc(100vw - 16px)); max-width: none;
-    padding: 5px; gap: 0; transform: translateX(-50%); overflow: visible;
+    padding: 6px; gap: 2px; transform: translateX(-50%); overflow: hidden;
+    border-radius: 999px;
   }
   .chapter-nav .glass-nav a {
-    flex: 1 1 0; min-width: 0; width: auto; min-height: 48px;
-    padding: 0 3px; font-size: clamp(8.5px, 2.35vw, 12px);
+    flex: 0 1 auto; min-width: 0; width: auto; min-height: 44px;
+    padding: 0 clamp(5px, 1.6vw, 12px); font-size: clamp(10px, 2.9vw, 13px);
     line-height: 1.1; text-align: center; white-space: nowrap;
+    border-radius: 999px;
+  }
+  .chapter-nav .glass-nav a.active {
+    flex-shrink: 0;
+    min-width: clamp(66px, 18vw, 90px);
+    padding-inline: 12px;
+    border-radius: 999px;
   }
   .chapter-nav .glass-nav a:nth-child(4) { letter-spacing: -.025em; }
 }
 @media (max-width: 600px) {
-  .sequence-tagline { touch-action: none; }
+  .sequence-tagline { touch-action: pan-y; }
   .sequence-intro { top: clamp(92px, 13vh, 118px); }
   .sequence-intro h1.sequence-tagline { font-size: clamp(48px, 16vw, 68px); }
   .home-events .featured-events { grid-template-columns: 1fr; gap: 26px; }
@@ -605,11 +613,19 @@ body, button, input, textarea { font-family: inherit; }
   #main-content::before { animation: none; }
 }
 @media (max-width: 370px) {
-  .chapter-nav .glass-nav a { font-size: 8.5px; padding-inline: 1px; }
-  .chapter-nav .glass-nav a:nth-child(4) { font-size: 8px; letter-spacing: -.045em; }
+  .chapter-nav .glass-nav a { font-size: 10.5px; padding-inline: 3px; }
+  .chapter-nav .glass-nav a:nth-child(4) { font-size: 10px; letter-spacing: -.045em; }
   .sequence-intro { left: 18px; right: 18px; max-width: calc(100vw - 36px); }
   .sequence-intro h1.sequence-tagline { font-size: 15vw; }
   .sequence-intro p.sequence-tagline-subtitle { font-size: 17px; }
+}
+@media (max-width: 700px) {
+  .sequence-image { width: 125vw; left: 45%; }
+  .sequence-intro h1.sequence-tagline { text-shadow: none; }
+  .sequence-intro p.sequence-tagline-subtitle { line-height: 1.3; }
+  .chapter-introduction, .editorial-band, .achievement-preview { padding-block: 40px; }
+  .home-events, .people-preview { padding-block: 65px; }
+  .events-page .event-archive { padding-top: 130px; }
 }
 @media (max-width: 440px) {
   .event-archive .archive-grid { grid-template-columns: 1fr; gap: 25px; }
@@ -619,4 +635,105 @@ body, button, input, textarea { font-family: inherit; }
   .event-archive .event-caption { min-height: 0; padding: 10px 3px 0; }
   .event-archive .event-caption h3 { font-size: 19px; }
   .contact-layout a[href^="mailto:"] { font-size: 14px; overflow-wrap: anywhere; }
+}
+
+/* Phone layout: shorter introductions, quieter controls and clear photographs. */
+@media (max-width: 700px) {
+  .site-section { padding-block: 46px; }
+  .site-section h2, .showcase-page h2 { line-height: 1.08; }
+  .chapter-introduction, .editorial-band, .achievement-preview {
+    width: calc(100% - 28px); margin: 14px auto; padding: 28px 22px;
+    border-radius: 23px;
+  }
+  .chapter-introduction { gap: 12px; }
+  .chapter-introduction .section-index { margin-bottom: 0; }
+  .chapter-introduction .eyebrow { display: none; }
+  .chapter-introduction h2 { font-size: clamp(32px, 8.5vw, 42px); margin: 4px 0 0; }
+  .chapter-intro-side p { font-size: 14px; line-height: 1.55; margin: 8px 0 16px; }
+  .home-events, .people-preview { padding: 48px 18px; }
+  .home-events .section-heading { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: end; margin-bottom: 22px; }
+  .home-events .section-heading h2 { font-size: clamp(30px, 8vw, 40px); }
+  .home-events .section-heading .text-link { min-height: 38px; padding: 8px 11px; font-size: 12px; white-space: nowrap; }
+  .home-events .featured-events { gap: 22px; }
+  .home-events .event-frame { padding: 6px; border-radius: 17px; }
+  .home-events .featured-events .event-image,
+  .home-events .featured-events .event-tile:first-child .event-image { aspect-ratio: 1.16; }
+  .home-events .event-caption { margin-top: 12px; }
+  .home-events .event-caption h3 { font-size: 18px; }
+  .editorial-band p { font-size: clamp(29px, 8vw, 42px); line-height: 1.12; margin: 12px 0 20px; }
+  .editorial-band > div { gap: 10px; }
+  .editorial-band .text-link { min-height: 40px; padding: 8px 0; border: 0; background: none; box-shadow: none; }
+  .people-showcase { gap: 22px; }
+  .people-showcase-copy h2 { font-size: clamp(32px, 8.5vw, 42px); margin: 12px 0; }
+  .people-showcase-copy p { font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
+  .people-showcase-images { gap: 10px; }
+  .home-profile { height: clamp(180px, 50vw, 235px); }
+  .home-profile-info { min-height: 65px; }
+  .achievement-preview { gap: 22px; }
+  .achievement-preview h2 { font-size: clamp(33px, 8.5vw, 42px); }
+  .achievement-lines { gap: 8px; }
+  .achievement-lines > div { padding: 12px 14px; }
+
+  .showcase-page { padding-inline: 16px; }
+  .showcase-page h1 { font-size: clamp(42px, 11vw, 56px); line-height: 1.04; }
+  .showcase-page h2 { font-size: clamp(32px, 8.5vw, 42px); }
+  .events-page .event-archive { padding: 112px 0 60px; }
+  .events-page .archive-intro { margin-bottom: 24px; }
+  .events-page .archive-intro h1 { font-size: clamp(42px, 11vw, 56px); margin-top: 12px; }
+  .archive-intro > p, .collection-heading > p { font-size: 14px; line-height: 1.55; margin-top: 14px; }
+  .event-archive .archive-grid { gap: 28px; }
+  .event-archive .event-tile { padding: 6px 6px 0; border-radius: 18px; }
+  .event-archive .event-caption { margin: 11px 5px 0; }
+  .event-archive .event-caption span:first-child { margin-bottom: 5px; }
+  .event-archive .event-caption h3 { font-size: 18px; }
+
+  .team-opening, .achievements-opening { margin-top: 78px; border-radius: 23px; padding: 28px 22px; }
+  .team-opening { min-height: 385px; justify-content: flex-start; }
+  .team-opening h1 { margin: 20px 0 15px; }
+  .team-opening-bottom { gap: 15px; }
+  .team-opening-bottom p { max-width: 290px; font-size: 14px; line-height: 1.5; }
+  .team-opening .showcase-jump { min-height: 43px; padding: 0 15px; font-size: 13px; gap: 16px; }
+  .team-opening-portraits { right: -5%; bottom: -21%; width: 76%; height: 47%; opacity: .45; }
+  .team-collection, .alumni-collection, .achievements-collection { padding-top: 52px; }
+  .collection-heading { margin-bottom: 22px; }
+  .portrait-grid, .alumni-grid { gap: 10px; }
+  .portrait-grid .portrait-card:last-child:nth-child(4n + 1) { grid-column: auto; width: 100%; }
+  .portrait-card { border-radius: 15px; }
+  .portrait-photo { padding: 5px 5px 0; }
+  .portrait-photo img, .portrait-grid .portrait-card:first-child .portrait-photo img { aspect-ratio: .88; border-radius: 10px; }
+  .portrait-info, .portrait-alumni .portrait-info { min-height: 83px; padding: 10px 11px 12px; flex-direction: row; align-items: flex-end; gap: 4px; }
+  .portrait-info h3, .portrait-alumni .portrait-info h3 { font-size: clamp(15px, 4vw, 18px); line-height: 1.1; overflow-wrap: normal; }
+  .portrait-info span { font-size: 9px; letter-spacing: .035em; }
+  .portrait-info a, .portrait-alumni .portrait-info a { width: 40px; height: 44px; border: 0; background: none; box-shadow: none; color: #ffad78; }
+  .alumni-collection { padding-bottom: 58px; }
+
+  .achievements-opening { min-height: 0; }
+  .achievements-opening h1 { margin: 18px 0 14px; }
+  .achievements-opening p { font-size: 14px; line-height: 1.55; }
+  .achievement-gallery { gap: 14px; }
+  .achievement-feature { border-radius: 18px; }
+  .achievement-feature:first-child .achievement-visual,
+  .achievement-feature:not(:first-child) .achievement-visual { height: 220px; }
+  .achievement-story, .achievement-feature:not(:first-child) .achievement-story { min-height: 0; padding: 18px 20px 20px; }
+  .achievement-story h3, .achievement-feature:not(:first-child) .achievement-story h3 { margin: 9px 0 6px; font-size: clamp(27px, 7.5vw, 35px); }
+  .achievement-story p { margin-bottom: 14px; font-size: 14px; line-height: 1.5; }
+  .achievement-story .showcase-jump { min-height: 43px; padding: 0 16px; font-size: 13px; }
+
+  .site-page:not(.showcase-page) { padding: 112px 18px 70px; }
+  .site-page:not(.showcase-page) .page-heading { padding-bottom: 30px; }
+  .site-page:not(.showcase-page) .page-heading h1 { font-size: clamp(41px, 10vw, 52px); margin: 14px 0; }
+  .site-page:not(.showcase-page) .contact-layout { padding: 22px; gap: 24px; }
+  .contact-mail { margin: 12px 0 18px; }
+  .contact-layout p { font-size: 14px; }
+  .contact-social { gap: 8px; margin-top: 18px; }
+  .contact-social a { min-height: 40px; padding: 8px 12px; font-size: 12px; }
+  .contact-form label { margin-bottom: 14px; }
+  .contact-form input, .contact-form textarea { padding: 12px; }
+
+  .site-footer { padding-inline: 18px; }
+  .site-footer .footer-main { padding: 48px 0 35px; gap: 32px 18px; }
+  .site-footer .footer-about p { margin: 15px 0 18px; font-size: 14px; line-height: 1.55; }
+  .site-footer .footer-links { gap: 11px 18px; }
+  .site-footer .footer-main h2 { margin-bottom: 10px; }
+  .site-footer .footer-social { margin: 16px 0; }
 }

@@ -29,6 +29,18 @@
       }
     },
     {
+      "source": "/:page(events|team|achievements|contact|login|register|admin)",
+      "destination": { "service": "app", "path": "/index.html" }
+    },
+    {
+      "source": "/events/:event",
+      "destination": { "service": "app", "path": "/index.html" }
+    },
+    {
+      "source": "/event-registration/:eventId",
+      "destination": { "service": "app", "path": "/index.html" }
+    },
+    {
       "source": "/(.*)",
       "destination": {
         "service": "app"

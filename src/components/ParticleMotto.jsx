@@ -55,8 +55,8 @@ export default function ParticleMotto({ reduced }) {
     let lastScatter = 0;
     let lastImpulse = 0;
     const mobile = window.matchMedia('(max-width: 700px)').matches;
-    const spacing = mobile ? 4.4 : STEP;
-    const dotSize = mobile ? 4.25 : DOT_SIZE;
+    const spacing = mobile ? 4.7 : STEP;
+    const dotSize = mobile ? 4.05 : DOT_SIZE;
     let visible = true;
     const sprites = {
       [IVORY]: makeDot(IVORY), [COPPER]: makeDot(COPPER),
@@ -110,7 +110,8 @@ export default function ParticleMotto({ reduced }) {
     const rebuild = () => {
       if (disposed) return;
       const box = title.getBoundingClientRect();
-      ratio = Math.min(devicePixelRatio || 1, mobile ? 1 : 1.75);
+      // Keep the crisp dot edges on high-density phone screens too.
+      ratio = Math.min(devicePixelRatio || 1, 2);
       surface.width = Math.round((box.width + PADDING * 2) * ratio);
       surface.height = Math.round((box.height + PADDING * 2) * ratio);
       const mask = document.createElement('canvas');
@@ -134,7 +135,7 @@ export default function ParticleMotto({ reduced }) {
         for (let x = 0; x < width; x += spacing) {
           const px = (Math.floor(y) * width + Math.floor(x)) * 4;
           const coverage = data[px + 3];
-          if (coverage < 32) continue;
+          if (coverage < 110) continue;
           const copper = data[px] > data[px + 1] * 1.15;
           const glint = Math.sin(x * 1.57 + y * 2.41) > .989;
           const hashX = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -143,7 +144,7 @@ export default function ParticleMotto({ reduced }) {
             scatterX: (hashX - Math.floor(hashX)) * 2 - 1,
             scatterY: (hashY - Math.floor(hashY)) * 2 - 1,
             weight: .7 + (hashX - Math.floor(hashX)) * .75,
-            opacity: Math.min(1, Math.max(.27, coverage / 205)),
+            opacity: 1,
             sprite: glint ? (copper ? 'ember' : 'pearl') : (copper ? COPPER : IVORY) });
         }
       }
