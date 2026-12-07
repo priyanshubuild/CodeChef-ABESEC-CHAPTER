@@ -10,11 +10,13 @@ import './styles/LiquidGlass.css'
 import './styles/Polish.css'
 import 'lenis/dist/lenis.css';
 import ScrollToTop from "./components/ScrollToTop";
+import SeoMeta from "./components/SeoMeta";
 
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <BrowserRouter>
+    <SeoMeta />
     <ScrollToTop />
       <Toaster />
       <App />

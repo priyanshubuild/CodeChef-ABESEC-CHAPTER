@@ -620,7 +620,7 @@ body, button, input, textarea { font-family: inherit; }
   .sequence-intro p.sequence-tagline-subtitle { font-size: 17px; }
 }
 @media (max-width: 700px) {
-  .sequence-image { width: 125vw; left: 45%; }
+  .sequence-image { width: 125vw; left: 50%; transform: translate(calc(-50% - var(--sequence-correction, 0vw)), -23%); }
   .sequence-intro h1.sequence-tagline { text-shadow: none; }
   .sequence-intro p.sequence-tagline-subtitle { line-height: 1.3; }
   .chapter-introduction, .editorial-band, .achievement-preview { padding-block: 40px; }

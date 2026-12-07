@@ -43,6 +43,9 @@ export default function SequenceHero() {
   const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [failed, setFailed] = useState(false);
   const introOpacity = introVisibility(progress, reduced);
+  // The closed source frame sits to the right within its transparent 16:9 canvas.
+  // Ease that correction out as the lid opens and the later frames become centered.
+  const frameCorrection = reduced ? 0 : Math.max(0, 1 - frameAt(progress) / 80) * 11;
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -186,7 +189,7 @@ export default function SequenceHero() {
           <p className="sequence-tagline-subtitle">Code <span aria-hidden="true">·</span> Collab <span aria-hidden="true">·</span> Conquer</p>
           <Link className="text-link" to="/events">Explore events <span aria-hidden="true">↗</span></Link>
         </div>
-        <div className="sequence-image" aria-hidden="true">
+        <div className="sequence-image" style={{ '--sequence-correction': `${frameCorrection}vw` }} aria-hidden="true">
           <img ref={poster} src={reduced ? frameURL(210) : frameURL(0)} alt="" fetchPriority="high" width="1920" height="1080" />
           {!reduced && !failed && <canvas ref={canvas} width="1920" height="1080" />}
         </div>

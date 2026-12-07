@@ -4,7 +4,10 @@
   "services": {
     "app": {
       "root": ".",
-      "framework": "vite"
+      "framework": "vite",
+      "rewrites": [
+        { "source": "/(.*)", "destination": "/index.html" }
+      ]
     },
     "backend": {
       "root": "backend",
@@ -27,18 +30,6 @@
       "destination": {
         "service": "backend"
       }
-    },
-    {
-      "source": "/:page(events|team|achievements|contact|login|register|admin)",
-      "destination": { "service": "app", "path": "/index.html" }
-    },
-    {
-      "source": "/events/:event",
-      "destination": { "service": "app", "path": "/index.html" }
-    },
-    {
-      "source": "/event-registration/:eventId",
-      "destination": { "service": "app", "path": "/index.html" }
     },
     {
       "source": "/(.*)",
