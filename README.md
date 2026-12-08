@@ -1,5 +1,13 @@
 # CodeChef ABESEC Chapter Website
 
+## Deployment
+
+The root is the React/Vite frontend. Import this repository in Vercel with **Root Directory `.`**, **Framework Preset Vite**, **Build Command `npm run build`**, and **Output Directory `dist`**. The root `vercel.json` serves client-side routes such as `/events` and `/team` on direct visits. Set `VITE_BACKEND_API_URL` and `VITE_CONTACT_API_URL` in Vercel before building, using the public HTTPS URLs of the two API services. See `.env.example` for the expected format. Vite embeds these values at build time, so redeploy after changing them.
+
+The API services are separate Node applications. `backend/` handles login, events, registration, and admin data through PostgreSQL and Cloudinary. `server/` handles the contact form through SMTP. They are included in this repository with Dockerfiles and a root `compose.yaml`, but **Vercel's Vite frontend deployment does not start Docker containers**. Host the two containers on a Docker-capable service with persistent HTTPS endpoints. Provide secrets on that host using `backend/.env.example` and `server/.env.example` as templates; never commit real `.env` files. From a host with Docker Compose, run `docker compose up --build -d` after creating both environment files. The backend runs `prisma migrate deploy` before serving; ensure the PostgreSQL database and Cloudinary account are ready. Check `/health` on the API and `/api/health` on the contact service before enabling their frontend URLs.
+
+For local development, run `npm install && npm run dev` at the root. Both API URLs default to localhost in development (`:5000` and `:3002`).
+
 Welcome to the official CodeChef ABESEC repository..
 
 ## 🚀 Deployed Website

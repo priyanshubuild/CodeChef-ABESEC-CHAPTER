@@ -45,6 +45,9 @@ app.use((err, req, res, next) => {
 
 const initializeApp = async () => {
   try {
+    for (const name of ['DATABASE_URL', 'JWT_SECRET', 'ADMIN_PASSWORD', 'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET']) {
+      if (!process.env[name]) throw new Error(`Missing required environment variable: ${name}`);
+    }
 
     const adminExists = await prisma.user.findUnique({
       where: { email: process.env.ADMIN_EMAIL || 'abesec.codechef@gmail.com' }
@@ -61,7 +64,6 @@ const initializeApp = async () => {
       });
       console.log('   Default admin user created');
       console.log('   Email:', process.env.ADMIN_EMAIL || 'abesec.codechef@gmail.com');
-      console.log('   Password:', process.env.ADMIN_PASSWORD);
     }
     app.listen(PORT, () => {
       console.log(`\nServer running on port ${PORT}`);
