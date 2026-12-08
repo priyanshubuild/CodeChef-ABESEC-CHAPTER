@@ -54,7 +54,7 @@ const OnceUponACrimePage = () => {
       },
     ];
   return (
-    <div className="w-full min-h-screen overflow-x-hidden bg-black text-white relative">  
+    <div className="legacy-event-detail w-full min-h-screen overflow-x-hidden bg-black text-white relative">  
                 <FloatingNav navItems={navLinks} />
       <div className="fixed inset-0 z-0">
         <Particles

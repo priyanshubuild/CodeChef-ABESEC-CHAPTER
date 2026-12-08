@@ -1,0 +1,182 @@
+/* The inner pages carry the capsule's soft, substantial geometry. */
+.showcase-page { overflow: clip; padding-top: 0; background: #171615; }
+.showcase-page h1, .showcase-page h2, .showcase-page h3 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; letter-spacing: -.055em; }
+.showcase-page h1 { font-size: clamp(64px, 8.5vw, 148px); line-height: .97; font-weight: 650; }
+.showcase-page h2 { font-size: clamp(42px, 5vw, 78px); line-height: 1.04; font-weight: 630; }
+.showcase-page em { color: #dc966a; font-weight: 400; }
+.showcase-jump { display: inline-flex; align-items: center; justify-content: space-between; gap: 34px; min-height: 50px; padding: 0 20px; border: 1px solid #a77a5d; border-radius: 999px; background: #28221e; color: #f5e9de; font-size: 14px; font-weight: 600; transition: background .3s, transform .3s, border-color .3s; }
+.showcase-jump:hover, .showcase-jump:focus-visible { background: #59402f; border-color: #e1a37b; transform: translateY(-3px); }
+.showcase-jump span { color: #e5a171; font-size: 20px; font-weight: 400; }
+.showcase-page .eyebrow { color: #df9c71; }
+.showcase-page p { color: #c0b6ad; line-height: 1.7; }
+.events-opening, .team-opening, .achievements-opening { position: relative; isolation: isolate; margin: 112px 0 0; border: 1px solid #ffffff1e; border-radius: clamp(28px, 4vw, 58px); background: radial-gradient(circle at 85% 18%, #3a2b25, transparent 45%), #211e1b; box-shadow: inset 0 2px #ffffff19, 0 28px 70px #0005; }
+.events-opening { display: grid; grid-template-columns: 1fr 1.12fr; align-items: center; min-height: 590px; padding: clamp(35px, 5vw, 86px); gap: 32px; }
+.events-opening-copy { position: relative; z-index: 2; }
+.events-opening h1 { margin: 38px 0 30px; }
+.events-opening-copy p { max-width: 430px; margin-bottom: 35px; font-size: clamp(16px, 1.4vw, 20px); }
+.events-opening-art { position: relative; min-height: 420px; max-width: 580px; width: 100%; justify-self: end; }
+.events-art-card { position: absolute; overflow: hidden; padding: 8px; border: 1px solid #ffffff30; border-radius: 26px; background: #37302a; box-shadow: 0 28px 50px #0009, inset 0 1px #ffffff24; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.events-art-card img { display: block; width: 100%; height: 100%; border-radius: 18px; object-fit: cover; }
+.events-art-main { width: 70%; height: 76%; top: 2%; right: 3%; transform: rotate(4deg); }
+.events-art-secondary { width: 43%; height: 51%; bottom: 3%; left: 3%; transform: rotate(-8deg); }
+.events-opening-art:hover .events-art-main { transform: rotate(1deg) translate(5px, -10px); }
+.events-opening-art:hover .events-art-secondary { transform: rotate(-3deg) translate(-6px, 6px); }
+.events-art-caption { position: absolute; right: 0; bottom: 6%; color: #d3a588; font: 600 10px ui-monospace, monospace; letter-spacing: .18em; }
+.event-archive, .team-collection, .alumni-collection, .achievements-collection { padding: clamp(100px, 12vw, 180px) 0 30px; scroll-margin-top: 40px; }
+.archive-intro, .collection-heading { display: flex; justify-content: space-between; align-items: end; gap: 40px; margin-bottom: 58px; }
+.archive-intro h2, .collection-heading h2 { margin: 22px 0 0; }
+.archive-intro > p, .collection-heading > p { max-width: 335px; margin: 0 0 8px; font-size: 16px; }
+.event-archive .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 72px 26px; }
+.event-archive .event-tile:first-child, .event-archive .event-tile:last-child { grid-column: 1 / -1; }
+.event-archive .event-frame { padding: 12px; border: 1px solid #ffffff29; border-radius: 26px; background: #2a2521; box-shadow: 0 22px 50px #0005, inset 0 1px #ffffff25; }
+.event-archive .event-frame .event-image { aspect-ratio: 1.65; border-radius: 18px; }
+.event-archive .event-tile:first-child .event-image, .event-archive .event-tile:last-child .event-image { aspect-ratio: 2.8; max-height: 520px; }
+.event-archive .event-frame .event-image img { filter: none; }
+.event-archive .event-frame-action { right: 26px; bottom: 26px; border: 1px solid #ffffff42; border-radius: 999px; padding: 12px 17px; background: #161413d9; font: 600 11px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; letter-spacing: 0; }
+.event-archive .event-caption { margin: 18px 10px 0; }
+.event-archive .event-caption h3 { font-size: clamp(24px, 2.4vw, 38px); line-height: 1.1; }
+.event-archive .event-caption span:first-child { margin-bottom: 12px; }
+.event-dialog { border-radius: 28px; border-color: #ffffff42; }
+.event-dialog-cover img { object-position: center 40%; }
+.event-dialog-body { border-radius: 26px 26px 0 0; margin-top: -20px; }
+.gallery-strip img { border-radius: 12px; border-color: #ffffff24; }
+
+.team-opening { min-height: 660px; padding: clamp(38px, 5vw, 80px); overflow: hidden; }
+.team-opening::after { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(90deg, #211e1b 0%, #211e1bec 34%, transparent 72%); }
+.team-opening h1 { position: relative; z-index: 2; margin: 55px 0 55px; max-width: 780px; }
+.team-opening-bottom { position: relative; z-index: 2; display: flex; align-items: end; flex-wrap: wrap; gap: 35px; }
+.team-opening-bottom p { max-width: 370px; margin: 0; font-size: 18px; }
+.team-opening-portraits { position: absolute; right: -2%; bottom: -11%; display: flex; align-items: center; width: 45%; height: 70%; transform: rotate(-13deg); opacity: .8; }
+.team-opening-portraits img { width: 27%; height: 83%; margin-left: -3%; object-fit: cover; object-position: center top; border: 6px solid #38312c; border-radius: 120px; box-shadow: 0 24px 40px #0008; filter: saturate(.75); transition: transform .55s, filter .55s; }
+.team-opening-portraits img:nth-child(2) { transform: translateY(-42px); }
+.team-opening-portraits img:nth-child(3) { transform: translateY(34px); }
+.team-opening-portraits img:nth-child(4) { transform: translateY(-18px); }
+.team-opening:hover .team-opening-portraits img { filter: saturate(1); }
+.team-opening:hover .team-opening-portraits img:nth-child(odd) { transform: translateY(-50px); }
+.portrait-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); align-items: stretch; gap: 26px; }
+.portrait-card { min-width: 0; overflow: hidden; border: 1px solid #ffffff25; border-radius: 26px; background: #24211e; box-shadow: inset 0 1px #ffffff15, 0 17px 38px #0004; transition: transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .5s, border-color .5s; }
+.portrait-card:hover, .portrait-card:focus-within { transform: translateY(-10px); border-color: #b78362; box-shadow: inset 0 1px #ffffff25, 0 32px 48px #0008; }
+.portrait-grid .portrait-card:first-child { grid-column: span 2; }
+.portrait-photo { position: relative; overflow: hidden; padding: 9px 9px 0; }
+.portrait-photo img { display: block; width: 100%; aspect-ratio: 1.15; object-fit: cover; object-position: center 18%; border-radius: 18px; filter: saturate(.7); transition: transform .7s cubic-bezier(.2,.7,.2,1), filter .7s; }
+.portrait-grid .portrait-card:first-child .portrait-photo img { aspect-ratio: 2.45; object-position: center 27%; }
+.portrait-card:hover img, .portrait-card:focus-within img { transform: scale(1.05); filter: saturate(1); }
+.portrait-info { display: flex; align-items: end; justify-content: space-between; gap: 14px; padding: 22px 26px 28px; }
+.portrait-info span { color: #dc9b73; font: 600 10px ui-monospace,monospace; letter-spacing: .11em; text-transform: uppercase; }
+.portrait-info h3 { margin: 8px 0 0; font-size: clamp(23px, 2.3vw, 36px); line-height: 1.08; }
+.portrait-info a { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #ffffff49; border-radius: 50%; color: #f5e7dc; font-size: 23px; transition: background .3s, transform .3s; }
+.portrait-info a:hover { background: #a7633d; transform: rotate(45deg); }
+.alumni-collection { padding-bottom: 110px; }
+.alumni-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 16px; }
+.portrait-alumni .portrait-photo { padding: 7px 7px 0; }
+.portrait-alumni .portrait-photo img { aspect-ratio: .92; }
+.portrait-alumni .portrait-info { align-items: start; padding: 18px; }
+.portrait-alumni .portrait-info h3 { font-size: clamp(18px, 1.55vw, 25px); }
+.portrait-alumni .portrait-info a { width: 32px; height: 32px; font-size: 18px; }
+
+.achievements-opening { min-height: 610px; padding: clamp(40px, 5vw, 85px); overflow: hidden; background: radial-gradient(circle at 84% 50%, #513323, transparent 43%), #211e1b; }
+.achievements-opening h1 { position: relative; z-index: 2; margin: 55px 0 32px; }
+.achievements-opening p { position: relative; z-index: 2; max-width: 510px; font-size: 18px; }
+.achievement-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 25px; }
+.achievement-feature { overflow: hidden; border: 1px solid #ffffff24; border-radius: 30px; background: #25211e; box-shadow: inset 0 1px #ffffff1e, 0 24px 50px #0005; transition: transform .5s, border-color .5s; }
+.achievement-feature:hover { transform: translateY(-7px); border-color: #ad7756; }
+.achievement-feature:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1fr); min-height: 410px; }
+.achievement-visual { position: relative; min-height: 300px; overflow: hidden; padding: 9px; }
+.achievement-visual img { display: block; width: 100%; height: 100%; min-height: 290px; border-radius: 21px; object-fit: cover; object-position: center 25%; filter: saturate(.75); transition: transform .7s, filter .7s; }
+.achievement-feature:hover img { transform: scale(1.04); filter: saturate(1); }
+.achievement-story { display: flex; flex-direction: column; align-items: start; padding: clamp(28px, 4vw, 64px); }
+.achievement-story h3 { margin: 27px 0 15px; font-size: clamp(35px, 4vw, 66px); line-height: 1.02; }
+.achievement-story p { margin-bottom: 30px; font-size: 17px; }
+.achievement-story .showcase-jump { margin-top: auto; }
+.achievement-feature:not(:first-child) .achievement-visual { height: 310px; }
+.achievement-feature:not(:first-child) .achievement-story { min-height: 300px; }
+.achievement-feature:not(:first-child) .achievement-story h3 { font-size: clamp(30px, 3vw, 48px); }
+.achievements-collection { padding-bottom: 120px; }
+
+@media (max-width: 1050px) {
+  .events-opening { grid-template-columns: 1fr .9fr; min-height: 540px; }
+  .events-opening-art { min-height: 360px; }
+  .team-opening-portraits { right: -10%; width: 52%; opacity: .58; }
+  .alumni-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@media (max-width: 900px) {
+  .chapter-nav .glass-nav.nav-open { max-height: calc(100dvh - 110px); overflow-y: auto; }
+}
+@media (max-width: 700px) {
+  .showcase-page { padding-left: 18px; padding-right: 18px; }
+  .showcase-page h1 { font-size: clamp(52px, 13.5vw, 88px); }
+  .showcase-page h2 { font-size: clamp(38px, 10vw, 60px); }
+  .events-opening, .team-opening, .achievements-opening { margin-top: 84px; border-radius: 30px; }
+  .events-opening { grid-template-columns: 1fr; gap: 10px; padding: 35px 25px 22px; }
+  .events-opening h1 { margin: 40px 0 22px; }
+  .events-opening-art { min-height: 270px; max-width: 430px; justify-self: center; }
+  .events-art-main { width: 67%; height: 72%; }
+  .events-art-secondary { width: 44%; height: 50%; }
+  .events-art-caption { bottom: 2%; font-size: 8px; }
+  .archive-intro, .collection-heading { display: block; margin-bottom: 40px; }
+  .archive-intro > p, .collection-heading > p { margin-top: 24px; }
+  .event-archive .archive-grid { grid-template-columns: 1fr; gap: 42px; }
+  .event-archive .event-tile:first-child, .event-archive .event-tile:last-child { grid-column: auto; }
+  .event-archive .event-frame { padding: 7px; border-radius: 18px; }
+  .event-archive .event-frame .event-image, .event-archive .event-tile:first-child .event-image, .event-archive .event-tile:last-child .event-image { aspect-ratio: 1.8; max-height: none; border-radius: 12px; }
+  .event-archive .event-frame-action { right: 17px; bottom: 17px; }
+  .team-opening { min-height: 600px; padding: 36px 25px; }
+  .team-opening h1 { margin: 42px 0 20px; }
+  .team-opening-bottom p { font-size: 16px; }
+  .team-opening-portraits { right: -8%; bottom: -24%; width: 90%; height: 50%; opacity: .55; }
+  .portrait-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .portrait-grid .portrait-card:first-child { grid-column: 1 / -1; }
+  .portrait-grid .portrait-card:first-child .portrait-photo img { aspect-ratio: 1.65; }
+  .portrait-card { border-radius: 17px; }
+  .portrait-photo { padding: 5px 5px 0; }
+  .portrait-photo img { border-radius: 12px; }
+  .portrait-info { padding: 15px 13px 18px; flex-direction: column; align-items: stretch; }
+  .portrait-info h3 { font-size: clamp(17px, 4.5vw, 25px); overflow-wrap: anywhere; }
+  .portrait-info span { font-size: 8px; }
+  .portrait-info a { width: 44px; height: 44px; align-self: flex-end; font-size: 20px; }
+  .alumni-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .achievements-opening { min-height: 540px; padding: 36px 25px; }
+  .achievements-opening h1 { margin: 60px 0 30px; }
+  .achievement-gallery { grid-template-columns: 1fr; gap: 18px; }
+  .achievement-feature:first-child { grid-column: auto; display: block; min-height: 0; }
+  .achievement-feature, .achievement-visual img { border-radius: 20px; }
+  .achievement-visual, .achievement-feature:not(:first-child) .achievement-visual { height: 250px; min-height: 0; }
+  .achievement-visual img { min-height: 0; }
+  .achievement-story, .achievement-feature:not(:first-child) .achievement-story { min-height: 255px; padding: 26px; }
+  .achievement-story h3 { font-size: 38px; }
+  .event-dialog-cover { height: 210px; }
+  .event-dialog-body { padding: 24px; }
+  .event-dialog-gallery { margin-top: 34px; }
+  .footer-columns { flex-wrap: wrap; gap: 38px 55px; }
+}
+@media (max-width: 390px) {
+  .portrait-info h3 { font-size: 17px; }
+  .portrait-grid .portrait-card:first-child .portrait-photo img { aspect-ratio: 1.4; }
+  .events-opening, .team-opening, .achievements-opening { padding-left: 20px; padding-right: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcase-page *, .showcase-page *::before, .showcase-page *::after { transition-duration: 0s !important; }
+}
+@media (hover: none) {
+  .portrait-card:hover, .achievement-feature:hover, .event-tile:hover .event-frame { transform: none; }
+  .portrait-card:hover img, .achievement-feature:hover img, .event-tile:hover img { transform: none; }
+  .events-opening-art:hover .events-art-main { transform: rotate(4deg); }
+  .events-opening-art:hover .events-art-secondary { transform: rotate(-8deg); }
+  .portrait-card:active, .achievement-feature:active, .event-tile:active .event-frame { transform: scale(.985); }
+}
+
+/* Carry the same soft physical language through the homepage and contact route. */
+.chapter-introduction, .editorial-band, .achievement-preview { margin: 24px; border: 1px solid #ffffff21; border-radius: clamp(25px, 3vw, 46px); box-shadow: inset 0 1px #ffffff1b, 0 24px 50px #0003; }
+.editorial-band { background: radial-gradient(circle at 90% 10%, #3c2a20, transparent 50%), #241e1a; }
+.event-frame { border-radius: 22px; background: #29241f; border-color: #ffffff2b; box-shadow: inset 0 1px #ffffff21, 0 20px 38px #0005; }
+.event-frame .event-image { border-radius: 14px; }
+.event-frame-action { border-radius: 999px; padding: 10px 15px; font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; letter-spacing: 0; }
+.person img { border-radius: 20px; }
+.achievement-lines > div { border-radius: 16px; background: #29231f; }
+.site-page:not(.showcase-page) .contact-layout { padding: clamp(28px, 4vw, 60px); border: 1px solid #ffffff2b; border-radius: 30px; background: #24201d; box-shadow: inset 0 1px #ffffff1c, 0 22px 48px #0004; }
+.contact-form input, .contact-form textarea { border-radius: 12px; }
+.contact-form .button-link { border-radius: 999px; padding: 16px 24px; }
+@media (max-width: 700px) {
+  .chapter-introduction, .editorial-band, .achievement-preview { margin: 12px; border-radius: 26px; }
+  .site-page:not(.showcase-page) .contact-layout { padding: 24px; border-radius: 22px; }
+}

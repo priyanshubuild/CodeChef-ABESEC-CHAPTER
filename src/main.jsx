@@ -4,6 +4,10 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { Toaster } from 'react-hot-toast';
 import './index.css'
+import './styles/Cinematic.css'
+import './styles/ShowcasePages.css'
+import './styles/LiquidGlass.css'
+import './styles/Polish.css'
 import 'lenis/dist/lenis.css';
 import ScrollToTop from "./components/ScrollToTop";
 

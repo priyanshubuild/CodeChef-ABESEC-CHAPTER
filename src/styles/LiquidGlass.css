@@ -1,0 +1,148 @@
+/* A transparent material with refractive edges, specular light and readable dark interiors. */
+:root { --glass-ink: #f6f0e9; --glass-line: rgba(255,255,255,.36); }
+#main-content { background: radial-gradient(ellipse at 78% 14%, #4c30243b, transparent 35%), radial-gradient(ellipse at 8% 64%, #6c3c2430, transparent 36%), #171615; }
+.showcase-page, .home-events, .people-preview { background: transparent; }
+.chapter-introduction, .editorial-band, .achievement-preview,
+.events-opening, .team-opening, .achievements-opening,
+.site-page:not(.showcase-page) .contact-layout {
+  position: relative;
+  color: var(--glass-ink);
+  background: linear-gradient(128deg, rgba(255,255,255,.13), rgba(255,255,255,.025) 34%, rgba(155,90,52,.08) 75%, rgba(255,255,255,.09)), rgba(23,22,21,.64);
+  border: 1px solid rgba(255,255,255,.33);
+  -webkit-backdrop-filter: blur(19px) saturate(145%);
+  backdrop-filter: blur(19px) saturate(145%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(255,255,255,.08), 0 24px 55px #0007;
+}
+.chapter-introduction::before, .editorial-band::before, .achievement-preview::before,
+.events-opening::before, .team-opening::before, .achievements-opening::before,
+.site-page:not(.showcase-page) .contact-layout::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(420px circle at var(--glass-x, 75%) var(--glass-y, 0%), rgba(255,255,255,.16), transparent 72%), linear-gradient(110deg, rgba(255,255,255,.08), transparent 27%, transparent 75%, rgba(255,255,255,.045));
+  opacity: .7;
+  transition: opacity .35s;
+}
+.chapter-introduction:hover::before, .editorial-band:hover::before, .achievement-preview:hover::before,
+.events-opening:hover::before, .team-opening:hover::before, .achievements-opening:hover::before { opacity: 1; }
+.chapter-introduction > *, .editorial-band > *, .achievement-preview > *, .events-opening > *, .team-opening > *, .achievements-opening > * { position: relative; z-index: 1; }
+.team-opening-portraits { position: absolute; z-index: 0; }
+.team-opening::after { z-index: 1; }
+.chapter-intro-side p, .showcase-page p { color: #d6ccc4; }
+
+/* Photographs stay clear; the glass surrounds them instead of tinting them. */
+.event-frame, .portrait-card, .achievement-feature, .achievement-lines > div,
+.event-dialog, .event-dialog-body, .site-page:not(.showcase-page) .contact-form input,
+.site-page:not(.showcase-page) .contact-form textarea {
+  background: linear-gradient(145deg, rgba(255,255,255,.14), rgba(255,255,255,.025) 45%, rgba(223,156,113,.07)), rgba(27,25,24,.53);
+  border-color: rgba(255,255,255,.32);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.26), inset 0 -1px 0 rgba(255,255,255,.06), 0 18px 40px #0006;
+}
+.event-frame, .portrait-card, .achievement-feature { position: relative; -webkit-backdrop-filter: blur(12px) saturate(135%); backdrop-filter: blur(12px) saturate(135%); }
+.event-frame::before, .portrait-card::before, .achievement-feature::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: auto;
+  height: auto;
+  border: 1px solid rgba(255,255,255,.27);
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(270px circle at var(--glass-x, 50%) var(--glass-y, 0%), rgba(255,255,255,.25), transparent 73%);
+  opacity: .5;
+  transition: opacity .3s;
+}
+.event-frame:hover::before, .portrait-card:hover::before, .achievement-feature:hover::before { opacity: 1; }
+.event-frame::after, .portrait-card::after, .achievement-feature::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 2px;
+  width: auto;
+  height: auto;
+  border: 1px solid rgba(255,255,255,.075);
+  border-radius: inherit;
+  box-shadow: inset 0 2px 1px rgba(255,255,255,.11), inset 2px 0 1px rgba(255,255,255,.04);
+  pointer-events: none;
+}
+.event-frame .event-image img, .portrait-photo img, .achievement-visual img { filter: none; }
+.portrait-card:hover img, .achievement-feature:hover img { filter: none; }
+.event-frame .event-image, .portrait-photo img, .achievement-visual img { box-shadow: 0 4px 18px #0005; }
+
+/* Navigation and actions carry the clearest glass. */
+.chapter-nav .glass-nav, .chapter-nav .nav-toggle {
+  background: linear-gradient(155deg, rgba(255,255,255,.22), rgba(255,255,255,.055) 27%, rgba(10,9,9,.18) 68%, rgba(255,255,255,.13)), rgba(24,22,21,.48);
+  border-color: rgba(255,255,255,.45);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: inset 0 2px 1px rgba(255,255,255,.42), inset 0 -2px 1px rgba(255,255,255,.1), 0 17px 38px #0009;
+}
+.chapter-nav .glass-nav::before { background: radial-gradient(180px 95px at var(--glass-x, 50%) var(--glass-y, 0%), rgba(255,255,255,.36), transparent 75%), linear-gradient(180deg, rgba(255,255,255,.14), transparent 50%, rgba(0,0,0,.14)); }
+.chapter-nav .glass-nav::after { border-color: rgba(255,255,255,.17); box-shadow: inset 0 1px rgba(255,255,255,.13); }
+.chapter-nav .glass-nav a.active { color: white; background: linear-gradient(155deg, rgba(215,137,86,.72), rgba(117,65,42,.57)); box-shadow: inset 0 1px 1px #ffe0c87a, 0 7px 20px #0005; }
+.chapter-nav .chapter-brand { background: linear-gradient(145deg, #ffffff26, #ffffff08), #1816159c; border-color: #ffffff64; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.showcase-jump, .button-link, .dialog-close, .event-frame-action {
+  position: relative;
+  overflow: hidden;
+  color: #fff5ec;
+  background: linear-gradient(145deg, #ffffff26, #ffffff08 48%, #d4865120), rgba(35,29,26,.64);
+  border: 1px solid rgba(255,255,255,.42);
+  -webkit-backdrop-filter: blur(14px) saturate(155%);
+  backdrop-filter: blur(14px) saturate(155%);
+  box-shadow: inset 0 1px rgba(255,255,255,.34), inset 0 -1px rgba(255,255,255,.08), 0 8px 18px #0005;
+}
+.showcase-jump::before, .button-link::before, .dialog-close::before, .event-frame-action::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(120px circle at var(--glass-x, 50%) var(--glass-y, 0%), #ffffff45, transparent 75%);
+  opacity: .55;
+}
+.showcase-jump:hover, .button-link:hover, .editorial-band .button-link:hover { background-color: rgba(104,62,42,.7); border-color: #f1c09e; color: #fff; }
+.editorial-band .button-link { color: #fff5ec; background: linear-gradient(145deg, #ffffff28, #c8784935), #3b2921a8; border-radius: 999px; }
+.site-page:not(.showcase-page) .contact-form input, .site-page:not(.showcase-page) .contact-form textarea { color: #fff7f0; box-shadow: inset 0 1px #ffffff16; }
+.event-dialog { -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.event-dialog-body { background: linear-gradient(155deg, #ffffff12, transparent 45%), rgba(23,21,20,.87); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+
+/* Existing event detail and sign-in routes share the material without changing their behavior. */
+.legacy-event-detail { background: radial-gradient(ellipse at 80% 8%, #5332203d, transparent 35%), #171615; }
+.legacy-event-detail > .relative.z-10 > header { width: min(100%, 1100px); padding: clamp(28px, 5vw, 66px); border: 1px solid #ffffff48; border-radius: 34px; background: linear-gradient(145deg, #ffffff21, #ffffff05 48%, #b8784d15), #211d1bb0; -webkit-backdrop-filter: blur(17px); backdrop-filter: blur(17px); box-shadow: inset 0 1px #ffffff45, 0 24px 48px #0006; }
+.legacy-event-detail img { padding: 7px; border: 1px solid #ffffff3d; border-radius: 22px; background: linear-gradient(145deg, #ffffff25, #ffffff08), #241f1c9c; box-shadow: inset 0 1px #ffffff42, 0 18px 34px #0007; }
+.auth-page .auth-card { border-color: #ffffff54; border-radius: 28px; background: linear-gradient(145deg, #ffffff2d, #ffffff08 42%, #a66a4420), rgba(29,25,23,.7); -webkit-backdrop-filter: blur(24px) saturate(140%); backdrop-filter: blur(24px) saturate(140%); box-shadow: inset 0 2px #ffffff51, inset 0 -1px #ffffff14, 0 28px 70px #0009; }
+.auth-page .auth-card input { border-color: #ffffff3d; border-radius: 12px; background: #ffffff0d; }
+.auth-page button[type=submit] { border: 1px solid #ffffff64; border-radius: 999px; color: #fff6ee; background: linear-gradient(145deg, #dfa06c9c, #8d4f31c7); box-shadow: inset 0 1px #ffe3c68c; }
+.auth-page button[type=submit]:hover { background: linear-gradient(145deg, #efb280, #a75c38); }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .chapter-nav .glass-nav, .chapter-nav .nav-toggle, .chapter-nav .chapter-brand,
+  .chapter-introduction, .editorial-band, .achievement-preview,
+  .events-opening, .team-opening, .achievements-opening, .event-frame,
+  .portrait-card, .achievement-feature, .event-dialog, .event-dialog-body,
+  .site-page:not(.showcase-page) .contact-layout, .auth-page .auth-card { background: #2a2522; }
+}
+@media (max-width: 700px) {
+  .chapter-introduction, .editorial-band, .achievement-preview,
+  .events-opening, .team-opening, .achievements-opening,
+  .site-page:not(.showcase-page) .contact-layout { -webkit-backdrop-filter: blur(11px) saturate(125%); backdrop-filter: blur(11px) saturate(125%); }
+  .event-frame, .portrait-card, .achievement-feature { -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+  .chapter-nav .glass-nav.nav-open { background: linear-gradient(160deg, #ffffff29, #ffffff08), rgba(25,22,20,.82); }
+  .event-frame::before, .portrait-card::before, .achievement-feature::before { opacity: .45; background: linear-gradient(140deg, #ffffff1b, transparent 40%); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .chapter-nav .glass-nav, .chapter-nav .nav-toggle,
+  .chapter-introduction, .editorial-band, .achievement-preview,
+  .events-opening, .team-opening, .achievements-opening,
+  .event-frame, .portrait-card, .achievement-feature,
+  .event-dialog, .event-dialog-body, .site-page:not(.showcase-page) .contact-layout,
+  .auth-page .auth-card, .legacy-event-detail > .relative.z-10 > header { background: #25211e; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter-introduction::before, .editorial-band::before, .achievement-preview::before,
+  .events-opening::before, .team-opening::before, .achievements-opening::before,
+  .event-frame::before, .portrait-card::before, .achievement-feature::before { transition: none; }
+}

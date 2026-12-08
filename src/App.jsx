@@ -1,29 +1,29 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { Routes, Route } from 'react-router-dom';
 import MainLayout from './layouts/MainLayout';
 
 import HomePage from './pages/HomePage';
-import EventPage from './pages/EventPage';
-import TeamPage from './pages/TeamPage';
-import ContactPage from './pages/ContactPage';
-import AchievementsPage from './pages/AchievementsPage';
+const EventPage = lazy(() => import('./pages/EventPage'));
+const TeamPage = lazy(() => import('./pages/TeamPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const AchievementsPage = lazy(() => import('./pages/AchievementsPage'));
 
-import CodeClash2024Page from './pages/CodeClash2024Page';
-import RustEdPage from './pages/RustEdPage';
-import OnceUponACrimePage from './pages/OnceUponACrimePage';
-import TError3Page from './pages/TError3Page';
-import ByondCodePage from './pages/ByondCodePage';
-import HeadNodePage from './pages/HeadNodePage';
+const CodeClash2024Page = lazy(() => import('./pages/CodeClash2024Page'));
+const RustEdPage = lazy(() => import('./pages/RustEdPage'));
+const OnceUponACrimePage = lazy(() => import('./pages/OnceUponACrimePage'));
+const TError3Page = lazy(() => import('./pages/TError3Page'));
+const ByondCodePage = lazy(() => import('./pages/ByondCodePage'));
+const HeadNodePage = lazy(() => import('./pages/HeadNodePage'));
 
-import Login from './pages/Login';
-import Register from './pages/Register';
-import EventRegistration from './pages/EventRegistration';
-import AdminDashboard from './pages/AdminDashboard';
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const EventRegistration = lazy(() => import('./pages/EventRegistration'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
   return (
-    <Routes>
+    <Suspense fallback={<div className="route-loading" role="status">Loading page…</div>}><Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       
@@ -59,7 +59,7 @@ function App() {
         <Route path="/events/byond-code" element={<ByondCodePage />} />
         <Route path="/events/head-node" element={<HeadNodePage />} />
       </Route>
-    </Routes>
+    </Routes></Suspense>
   );
 }
 

@@ -45,6 +45,9 @@ export const FloatingNav = ({ navItems, className }) => {
     setIsOpen(false);
   };
 
+  // Public pages share the persistent chapter navigation from MainLayout.
+  if (location.pathname !== '/admin') return null;
+
   return (
     <>
       <motion.div
