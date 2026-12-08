@@ -1,0 +1,11 @@
+{
+  "fps": 20,
+  "width": 1920,
+  "height": 1080,
+  "frameCount": 318,
+  "firstFrame": 0,
+  "lastFrame": 317,
+  "filename": "frames/laptop-{index:04d}.webp",
+  "poster": "frames/laptop-0000.webp",
+  "closingExtensionStartsAt": 298
+}
