@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 const PADDING = 84;
 const STEP = 3.1;
@@ -42,7 +42,7 @@ export default function ParticleMotto({ reduced }) {
   const [ready, setReady] = useState(false);
   const [active, setActive] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (reduced) return;
     const title = heading.current;
     const surface = canvas.current;
@@ -51,7 +51,7 @@ export default function ParticleMotto({ reduced }) {
     let disposed = false;
     let settling = 0;
     let ratio = 1;
-    let fontsLoaded = false;
+    let lastGeometry = '';
     let lastScatter = 0;
     let lastImpulse = 0;
     const mobile = window.matchMedia('(max-width: 700px)').matches;
@@ -111,7 +111,11 @@ export default function ParticleMotto({ reduced }) {
       if (disposed) return;
       const box = title.getBoundingClientRect();
       // Keep the crisp dot edges on high-density phone screens too.
-      ratio = Math.min(devicePixelRatio || 1, 2);
+      const nextRatio = Math.min(devicePixelRatio || 1, 2);
+      const geometry = `${box.width}:${box.height}:${nextRatio}`;
+      if (geometry === lastGeometry && particles.current.length) return;
+      lastGeometry = geometry;
+      ratio = nextRatio;
       surface.width = Math.round((box.width + PADDING * 2) * ratio);
       surface.height = Math.round((box.height + PADDING * 2) * ratio);
       const mask = document.createElement('canvas');
@@ -217,8 +221,10 @@ export default function ParticleMotto({ reduced }) {
       }
     };
 
-    document.fonts.ready.then(() => { fontsLoaded = true; rebuild(); });
-    const resize = new ResizeObserver(() => { if (fontsLoaded) rebuild(); });
+    // The hero uses local system fonts; paint its particles before the first frame.
+    // A size change rebuilds the mask; page fonts do not affect these system fonts.
+    rebuild();
+    const resize = new ResizeObserver(rebuild);
     resize.observe(title);
     const visibility = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting && document.visibilityState === 'visible';

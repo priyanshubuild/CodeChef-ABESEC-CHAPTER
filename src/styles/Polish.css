@@ -281,7 +281,12 @@ body, button, input, textarea { font-family: inherit; }
 .achievement-feature:not(:first-child) .achievement-story h3 { margin-top: 12px; }
 
 /* Use the motto's ivory and vivid copper as the palette for the whole site. */
-:root { --chapter-white: #fff; --chapter-copper: #ff7838; --chapter-copper-light: #ffad78; --glass-ink: #fff; }
+:root {
+  --chapter-white: #fff; --chapter-copper: #ff7838; --chapter-copper-light: #ffad78; --glass-ink: #fff;
+  --dock-capsule-bg: linear-gradient(155deg, #ff985aad, #c65a2a83);
+  --dock-capsule-hover-bg: linear-gradient(155deg, #ff985ad4, #c65a2aa8);
+  --dock-capsule-shadow: inset 0 1px #ffd1a9b0, 0 7px 20px #0005;
+}
 .site-section h2, .showcase-page h1, .showcase-page h2, .showcase-page h3,
 .site-footer h2, .event-dialog-head h2, .chapter-introduction h2, .achievement-preview h2 { color: var(--chapter-white); }
 .site-section h2 em, .showcase-page em, .site-footer h2 em,
@@ -290,8 +295,8 @@ body, button, input, textarea { font-family: inherit; }
 .event-caption span:first-child, .achievement-lines strong,
 .site-footer .footer-columns span { color: var(--chapter-copper-light); }
 .chapter-nav .glass-nav a.active {
-  background: linear-gradient(155deg, #ff985aad, #c65a2a83);
-  box-shadow: inset 0 1px #ffd1a9b0, 0 7px 20px #0005;
+  background: var(--dock-capsule-bg);
+  box-shadow: var(--dock-capsule-shadow);
 }
 .text-link, .showcase-jump, .button-link, .portrait-info a,
 .contact-social a, .site-footer .footer-columns a, .site-footer .footer-session {
@@ -763,3 +768,31 @@ body, button, input, textarea { font-family: inherit; }
   .site-footer .footer-main h2 { margin-bottom: 10px; }
   .site-footer .footer-social { margin: 16px 0; }
 }
+
+/* Action controls share the selected dock capsule's copper glass. Image tiles
+   remain image surfaces, and destructive admin actions retain their warning color. */
+:is(.text-link, .button-link, .showcase-jump, .site-footer .footer-cta,
+    .portrait-info a, .contact-social a, .site-footer .footer-social a,
+    .event-archive .event-frame-action, .event-cover-hint, .dialog-close,
+    .photo-viewer-close, .photo-viewer-step, .auth-page button[type="submit"],
+    button.bg-blue-600,
+    .editorial-band .button-link, .editorial-band .text-link) {
+  color: #fff2e8;
+  border: 1px solid #ffd1a980;
+  border-radius: 999px;
+  background: var(--dock-capsule-bg), #28211d;
+  box-shadow: var(--dock-capsule-shadow);
+}
+:is(.text-link, .button-link, .showcase-jump, .site-footer .footer-cta,
+    .portrait-info a, .contact-social a, .site-footer .footer-social a,
+    .event-archive .event-frame-action, .event-cover-hint, .dialog-close,
+    .photo-viewer-close, .photo-viewer-step, .auth-page button[type="submit"],
+    button.bg-blue-600,
+    .editorial-band .button-link, .editorial-band .text-link):hover {
+  color: #fff;
+  border-color: #ffd1a9;
+  background: var(--dock-capsule-hover-bg), #28211d;
+  box-shadow: var(--dock-capsule-shadow);
+}
+.editorial-band .text-link { min-height: 48px; padding-inline: 21px; }
+:is(.button-link, .auth-page button[type="submit"]):disabled { opacity: .55; cursor: not-allowed; }

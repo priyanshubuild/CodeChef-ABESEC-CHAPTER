@@ -31,6 +31,8 @@ export default function SequenceHero() {
   const section = useRef(null);
   const canvas = useRef(null);
   const poster = useRef(null);
+  const intro = useRef(null);
+  const artwork = useRef(null);
   const cache = useRef(new Map());
   const pending = useRef(new Set());
   const unavailable = useRef(new Set());
@@ -39,13 +41,10 @@ export default function SequenceHero() {
   const direction = useRef(1);
   const active = useRef(false);
   const alive = useRef(true);
-  const [progress, setProgress] = useState(0);
   const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [failed, setFailed] = useState(false);
-  const introOpacity = introVisibility(progress, reduced);
   // The closed source frame sits to the right within its transparent 16:9 canvas.
   // Ease that correction out as the lid opens and the later frames become centered.
-  const frameCorrection = reduced ? 0 : Math.max(0, 1 - frameAt(progress) / 80) * 11;
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -68,12 +67,16 @@ export default function SequenceHero() {
     let raf = 0;
     let lastWidth = 0;
     let lastHeight = 0;
+    let lastProgress = -1;
 
     const draw = (force = false) => {
       const element = canvas.current;
       if (!element) return;
       const rect = element.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, mobile ? 2 : 1.5, 1920 / Math.max(1, rect.width));
+      // Render at the screen's native pixel density, up to the source frame's
+      // 1920px width. A lower mobile cap blurs the animated frame after the
+      // full-quality poster is replaced by canvas.
+      const ratio = Math.min(window.devicePixelRatio || 1, 1920 / Math.max(1, rect.width));
       const width = Math.max(1, Math.round(rect.width * ratio));
       const height = Math.max(1, Math.round(rect.height * ratio));
       if (element.width !== width || element.height !== height) {
@@ -85,6 +88,8 @@ export default function SequenceHero() {
       const second = Math.min(LAST, first + 1);
       const blending = current.current >= 297 && memory.has(first) && memory.has(second);
       const available = blending ? first : [...memory.keys()].sort((a, b) => Math.abs(a - current.current) - Math.abs(b - current.current))[0];
+      // Keep the poster in place until the identical opening frame can be drawn.
+      if (current.current === 0 && !memory.has(0)) return;
       if (available === undefined || (!force && drawn.current === available && lastWidth === width && lastHeight === height)) return;
       const context = element.getContext('2d', { alpha: true });
       if (!context) return;
@@ -116,8 +121,15 @@ export default function SequenceHero() {
         if (d <= 2) order.push(clamp(target - d * direction.current, 0, LAST));
       }
       for (const index of order) {
-        if (inFlight.size >= concurrency) break;
         if (memory.has(index) || inFlight.has(index) || missing.has(index)) continue;
+        if (index === 0 && posterElement?.naturalWidth) {
+          memory.set(0, posterElement);
+          trim();
+          draw();
+          continue;
+        }
+        if (index === 0 && posterElement && !posterElement.complete) continue;
+        if (inFlight.size >= concurrency) break;
         inFlight.add(index);
         const img = new Image();
         img.decoding = 'async';
@@ -152,11 +164,27 @@ export default function SequenceHero() {
       const next = frameAt(nextProgress);
       direction.current = next >= current.current ? 1 : -1;
       current.current = next;
-      setProgress((previous) => Math.abs(previous - nextProgress) > .003 ? nextProgress : previous);
+      if (Math.abs(lastProgress - nextProgress) > .003) {
+        lastProgress = nextProgress;
+        const opacity = introVisibility(nextProgress, false);
+        intro.current.style.opacity = opacity;
+        intro.current.style.transform = `translate3d(0, ${-18 * (1 - opacity)}px, 0)`;
+        intro.current.style.pointerEvents = opacity < .05 ? 'none' : '';
+        intro.current.inert = opacity < .02;
+        artwork.current.style.setProperty('--sequence-correction', `${Math.max(0, 1 - next / 80) * 11}vw`);
+      }
       draw();
       pump();
     };
     const scroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    const seedPoster = () => {
+      if (!alive.current || !posterElement?.naturalWidth) return;
+      memory.set(0, posterElement);
+      draw();
+      pump();
+    };
+    posterElement?.addEventListener('load', seedPoster);
+    if (posterElement?.complete) seedPoster();
     const observer = new IntersectionObserver(([entry]) => {
       active.current = entry.isIntersecting;
       if (active.current) { update(); pump(); }
@@ -171,6 +199,7 @@ export default function SequenceHero() {
       alive.current = false;
       active.current = false;
       observer.disconnect(); resize.disconnect();
+      posterElement?.removeEventListener('load', seedPoster);
       window.removeEventListener('scroll', scroll);
       window.removeEventListener('resize', scroll);
       cancelAnimationFrame(raf);
@@ -184,12 +213,12 @@ export default function SequenceHero() {
   return (
     <section ref={section} className={`sequence-hero ${reduced ? 'sequence-reduced' : ''}`} aria-label="CodeChef ABESEC introduction">
       <div className="sequence-stage">
-        <div className="sequence-intro" style={{ opacity: introOpacity, transform: `translate3d(0, ${-18 * (1 - introOpacity)}px, 0)`, pointerEvents: introOpacity < .05 ? 'none' : undefined }} inert={introOpacity < .02}>
+        <div ref={intro} className="sequence-intro" style={{ opacity: 1, transform: 'translate3d(0, 0px, 0)' }}>
           <ParticleMotto reduced={reduced} />
           <p className="sequence-tagline-subtitle">Code <span aria-hidden="true">·</span> Collab <span aria-hidden="true">·</span> Conquer</p>
           <Link className="text-link" to="/events">Explore events <span aria-hidden="true">↗</span></Link>
         </div>
-        <div className="sequence-image" style={{ '--sequence-correction': `${frameCorrection}vw` }} aria-hidden="true">
+        <div ref={artwork} className="sequence-image" style={{ '--sequence-correction': `${reduced ? 0 : 11}vw` }} aria-hidden="true">
           <img ref={poster} src={reduced ? frameURL(210) : frameURL(0)} alt="" fetchPriority="high" width="1920" height="1080" />
           {!reduced && !failed && <canvas ref={canvas} width="1920" height="1080" />}
         </div>
