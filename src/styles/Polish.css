@@ -567,7 +567,7 @@ body, button, input, textarea { font-family: inherit; }
     border-radius: 999px;
   }
   .chapter-nav .glass-nav a {
-    flex: 0 1 auto; min-width: 0; width: auto; min-height: 44px;
+    flex: 0 1 auto; min-width: 0; width: auto; min-height: 44px; justify-content: center;
     padding: 0 clamp(5px, 1.6vw, 12px); font-size: clamp(10px, 2.9vw, 13px);
     line-height: 1.1; text-align: center; white-space: nowrap;
     border-radius: 999px;
@@ -580,7 +580,33 @@ body, button, input, textarea { font-family: inherit; }
   }
   .chapter-nav .glass-nav a:nth-child(4) { letter-spacing: -.025em; }
 }
+@media (min-width: 601px) and (max-width: 900px) {
+  .chapter-nav .glass-nav a,
+  .chapter-nav .glass-nav a.active {
+    flex: 0 0 90px;
+    width: 90px;
+    min-width: 90px;
+    padding-inline: 0;
+  }
+  .chapter-nav .glass-nav a:nth-child(4) {
+    flex-basis: 107px;
+    width: 107px;
+    min-width: 107px;
+  }
+}
 @media (max-width: 600px) {
+  .chapter-nav .glass-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.35fr 1fr;
+    justify-content: normal;
+  }
+  .chapter-nav .glass-nav a,
+  .chapter-nav .glass-nav a.active {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 0;
+  }
+  .chapter-nav .glass-nav a:nth-child(4) { letter-spacing: -.055em; }
   .sequence-tagline { touch-action: pan-y; }
   .sequence-intro { top: clamp(92px, 13vh, 118px); }
   .sequence-intro h1.sequence-tagline { font-size: clamp(48px, 16vw, 68px); }
@@ -613,7 +639,7 @@ body, button, input, textarea { font-family: inherit; }
   #main-content::before { animation: none; }
 }
 @media (max-width: 370px) {
-  .chapter-nav .glass-nav a { font-size: 10.5px; padding-inline: 3px; }
+  .chapter-nav .glass-nav a { font-size: 10.5px; }
   .chapter-nav .glass-nav a:nth-child(4) { font-size: 10px; letter-spacing: -.045em; }
   .sequence-intro { left: 18px; right: 18px; max-width: calc(100vw - 36px); }
   .sequence-intro h1.sequence-tagline { font-size: 15vw; }
