@@ -34,7 +34,7 @@ export default function SequenceHero() {
   const intro = useRef(null);
   const artwork = useRef(null);
   const cache = useRef(new Map());
-  const pending = useRef(new Set());
+  const pending = useRef(new Map());
   const unavailable = useRef(new Set());
   const current = useRef(0);
   const drawn = useRef(-1);
@@ -68,10 +68,21 @@ export default function SequenceHero() {
     let lastWidth = 0;
     let lastHeight = 0;
     let lastProgress = -1;
+    let pageVisible = document.visibilityState === 'visible';
 
     const draw = (force = false) => {
       const element = canvas.current;
       if (!element) return;
+      const first = Math.floor(current.current);
+      const second = Math.min(LAST, first + 1);
+      const blending = current.current >= 297 && memory.has(first) && memory.has(second);
+      const available = blending ? first : [...memory.keys()].sort((a, b) => Math.abs(a - current.current) - Math.abs(b - current.current))[0];
+      // Keep the poster in place until the identical opening frame can be drawn.
+      if (current.current === 0 && !memory.has(0)) return;
+      if (available === undefined) return;
+      const frameKey = blending ? current.current : available;
+      // ResizeObserver forces the only redraw needed when the canvas dimensions change.
+      if (!force && drawn.current === frameKey && lastWidth && lastHeight) return;
       const rect = element.getBoundingClientRect();
       // Render at the screen's native pixel density, up to the source frame's
       // 1920px width. A lower mobile cap blurs the animated frame after the
@@ -84,13 +95,6 @@ export default function SequenceHero() {
         element.height = height;
         force = true;
       }
-      const first = Math.floor(current.current);
-      const second = Math.min(LAST, first + 1);
-      const blending = current.current >= 297 && memory.has(first) && memory.has(second);
-      const available = blending ? first : [...memory.keys()].sort((a, b) => Math.abs(a - current.current) - Math.abs(b - current.current))[0];
-      // Keep the poster in place until the identical opening frame can be drawn.
-      if (current.current === 0 && !memory.has(0)) return;
-      if (available === undefined || (!force && drawn.current === available && lastWidth === width && lastHeight === height)) return;
       const context = element.getContext('2d', { alpha: true });
       if (!context) return;
       context.imageSmoothingEnabled = true;
@@ -103,18 +107,32 @@ export default function SequenceHero() {
         context.globalAlpha = 1;
       }
       if (poster.current) poster.current.style.opacity = '0';
-      drawn.current = blending ? current.current : available;
+      drawn.current = frameKey;
       lastWidth = width;
       lastHeight = height;
     };
-    const trim = () => {
-      if (memory.size <= cacheLimit) return;
-      const keep = [...memory.keys()].sort((a, b) => Math.abs(a - current.current) - Math.abs(b - current.current)).slice(0, cacheLimit - 1);
-      for (const key of memory.keys()) if (!keep.includes(key) && key !== drawn.current) memory.delete(key);
+    const trim = (limit = cacheLimit) => {
+      if (memory.size <= limit) return;
+      const keep = new Set([...memory.keys()]
+        .sort((a, b) => Math.abs(a - current.current) - Math.abs(b - current.current))
+        .slice(0, limit));
+      for (const key of memory.keys()) if (!keep.has(key)) memory.delete(key);
+    };
+    const cancelPending = (shouldCancel) => {
+      for (const [index, image] of inFlight) {
+        if (!shouldCancel(index)) continue;
+        inFlight.delete(index);
+        image.onload = null;
+        image.onerror = null;
+        image.removeAttribute('src');
+      }
     };
     const pump = () => {
-      if (!active.current) return;
+      if (!active.current || !pageVisible) return;
       const target = Math.round(current.current);
+      // A quick scroll can make queued prefetches obsolete. Give the visible pose priority.
+      cancelPending((index) => Math.abs(index - target) > (mobile ? 5 : 9));
+      if (inFlight.has(target)) inFlight.get(target).fetchPriority = 'high';
       const order = [target, Math.floor(current.current), Math.ceil(current.current)];
       for (let d = 1; d <= (mobile ? 3 : 7); d++) {
         order.push(clamp(target + d * direction.current, 0, LAST));
@@ -130,21 +148,28 @@ export default function SequenceHero() {
         }
         if (index === 0 && posterElement && !posterElement.complete) continue;
         if (inFlight.size >= concurrency) break;
-        inFlight.add(index);
         const img = new Image();
         img.decoding = 'async';
+        img.fetchPriority = index === target ? 'high' : 'low';
+        inFlight.set(index, img);
         img.onload = async () => {
+          let timeout;
           try {
-            await Promise.race([img.decode(), new Promise((resolve) => setTimeout(resolve, 900))]);
+            await Promise.race([img.decode(), new Promise((resolve) => { timeout = setTimeout(resolve, 900); })]);
           } catch { /* The loaded image can still be drawn. */ }
+          clearTimeout(timeout);
+          if (inFlight.get(index) !== img) return;
           inFlight.delete(index);
           if (!alive.current) return;
+          // An image that completed after leaving the hero must not refill its cache.
+          if (!active.current || !pageVisible) return;
           memory.set(index, img);
           trim();
           draw();
           pump();
         };
         img.onerror = () => {
+          if (inFlight.get(index) !== img) return;
           inFlight.delete(index);
           const attempts = (retries.get(index) || 0) + 1;
           retries.set(index, attempts);
@@ -157,6 +182,7 @@ export default function SequenceHero() {
     };
     const update = () => {
       raf = 0;
+      if (!active.current || !pageVisible) return;
       const el = section.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
@@ -176,35 +202,54 @@ export default function SequenceHero() {
       draw();
       pump();
     };
-    const scroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    const scroll = () => { if (active.current && pageVisible && !raf) raf = requestAnimationFrame(update); };
+    let listening = false;
+    const listenForScroll = (enabled) => {
+      if (enabled === listening) return;
+      listening = enabled;
+      if (enabled) window.addEventListener('scroll', scroll, { passive: true });
+      else window.removeEventListener('scroll', scroll);
+    };
     const seedPoster = () => {
       if (!alive.current || !posterElement?.naturalWidth) return;
       memory.set(0, posterElement);
-      draw();
-      pump();
+      if (active.current && pageVisible) { draw(); pump(); }
     };
     posterElement?.addEventListener('load', seedPoster);
     if (posterElement?.complete) seedPoster();
     const observer = new IntersectionObserver(([entry]) => {
       active.current = entry.isIntersecting;
-      if (active.current) { update(); pump(); }
+      listenForScroll(active.current);
+      if (active.current) scroll();
+      else {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        cancelPending(() => true);
+        // Canvas keeps its last visible pixels; retain only nearby sources for return scrolling.
+        trim(2);
+      }
     }, { rootMargin: '800px 0px' });
     observer.observe(section.current);
-    const resize = new ResizeObserver(() => { draw(true); scroll(); });
+    const resize = new ResizeObserver(() => { if (active.current && pageVisible) { draw(true); scroll(); } });
     resize.observe(canvas.current);
-    window.addEventListener('scroll', scroll, { passive: true });
+    const visibilityChange = () => {
+      pageVisible = document.visibilityState === 'visible';
+      if (pageVisible) scroll();
+      else { cancelAnimationFrame(raf); raf = 0; cancelPending(() => true); trim(2); }
+    };
+    document.addEventListener('visibilitychange', visibilityChange);
     window.addEventListener('resize', scroll);
-    update();
     return () => {
       alive.current = false;
       active.current = false;
       observer.disconnect(); resize.disconnect();
       posterElement?.removeEventListener('load', seedPoster);
-      window.removeEventListener('scroll', scroll);
+      document.removeEventListener('visibilitychange', visibilityChange);
+      listenForScroll(false);
       window.removeEventListener('resize', scroll);
       cancelAnimationFrame(raf);
       memory.clear();
-      inFlight.clear();
+      cancelPending(() => true);
       missing.clear();
       if (posterElement) posterElement.style.opacity = '1';
     };

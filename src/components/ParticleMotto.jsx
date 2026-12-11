@@ -57,7 +57,8 @@ export default function ParticleMotto({ reduced }) {
     const mobile = window.matchMedia('(max-width: 700px)').matches;
     const spacing = mobile ? 4.7 : STEP;
     const dotSize = mobile ? 4.05 : DOT_SIZE;
-    let visible = true;
+    let inViewport = true;
+    let visible = document.visibilityState === 'visible';
     const sprites = {
       [IVORY]: makeDot(IVORY), [COPPER]: makeDot(COPPER),
       pearl: makeDot(IVORY, true), ember: makeDot(COPPER, true),
@@ -226,11 +227,20 @@ export default function ParticleMotto({ reduced }) {
     rebuild();
     const resize = new ResizeObserver(rebuild);
     resize.observe(title);
-    const visibility = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting && document.visibilityState === 'visible';
+    const resumeIfVisible = () => {
+      visible = inViewport && document.visibilityState === 'visible';
       if (visible && playing.current && !frame.current) frame.current = requestAnimationFrame(draw);
+      if (!visible && frame.current) {
+        cancelAnimationFrame(frame.current);
+        frame.current = 0;
+      }
+    };
+    const visibility = new IntersectionObserver(([entry]) => {
+      inViewport = entry.isIntersecting;
+      resumeIfVisible();
     });
     visibility.observe(title);
+    document.addEventListener('visibilitychange', resumeIfVisible);
     title.addEventListener('pointerenter', hover);
     title.addEventListener('pointermove', hover);
     title.addEventListener('pointerleave', leave);
@@ -245,6 +255,7 @@ export default function ParticleMotto({ reduced }) {
       cancelAnimationFrame(frame.current);
       resize.disconnect();
       visibility.disconnect();
+      document.removeEventListener('visibilitychange', resumeIfVisible);
       title.removeEventListener('pointerenter', hover);
       title.removeEventListener('pointermove', hover);
       title.removeEventListener('pointerleave', leave);
