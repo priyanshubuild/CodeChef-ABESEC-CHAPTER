@@ -128,7 +128,9 @@ export default function SequenceHero() {
         canvasEl.width = width;
         canvasEl.height = height;
         drawnKey = -1;
+        return true;
       }
+      return false;
     };
     syncCanvasBackingSize();
 
@@ -390,7 +392,8 @@ export default function SequenceHero() {
 
     const resize = new ResizeObserver(() => {
       const nextMobile = window.matchMedia(MOBILE_QUERY).matches;
-      if (nextMobile !== mobile) {
+      const tierChanged = nextMobile !== mobile;
+      if (tierChanged) {
         mobile = nextMobile;
         sourceWidth = mobile ? 960 : 1440;
         bitmapLimit = mobile ? 36 : 40;
@@ -412,8 +415,8 @@ export default function SequenceHero() {
       scrollRange = Math.max(1, sectionEl.offsetHeight - (sectionEl.firstElementChild?.clientHeight || window.innerHeight));
       canvasCssWidth = canvasEl.clientWidth || window.innerWidth;
       canvasCssHeight = canvasEl.clientHeight || Math.round(canvasCssWidth * 9 / 16);
-      syncCanvasBackingSize();
-      if (active && pageVisible) {
+      const resized = syncCanvasBackingSize();
+      if (active && pageVisible && (resized || tierChanged)) {
         draw(true);
         onScroll();
       }
