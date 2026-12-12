@@ -8,7 +8,8 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { width: 
 body, button, input, textarea { font-family: inherit; }
 .site-section h2, .page-heading h1, .showcase-page h1, .showcase-page h2, .site-footer h2 { letter-spacing: -.045em; }
 .site-section h2 em, .showcase-page em, .site-footer h2 em { letter-spacing: -.055em; }
-.eyebrow, .section-index { letter-spacing: .14em; font-size: 10px; }
+.eyebrow, .section-index, .showcase-page .eyebrow { font-family: inherit; letter-spacing: .10em; font-size: 11.5px; font-weight: 650; text-transform: uppercase; }
+.event-caption span:first-child { font-family: inherit; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; }
 .site-section { padding-block: clamp(72px, 7vw, 112px); }
 .section-heading { margin-bottom: 38px; }
 .chapter-introduction, .editorial-band, .achievement-preview { width: min(1500px, calc(100% - 40px)); margin: 20px auto; padding: clamp(48px, 5vw, 82px); }
@@ -37,7 +38,7 @@ body, button, input, textarea { font-family: inherit; }
 .home-profile img { display: block; width: 100%; height: 100%; border-radius: 16px; object-fit: cover; object-position: center 20%; transition: transform .55s cubic-bezier(.22,1,.36,1); }
 .home-profile:hover img, .home-profile:focus-visible img { transform: scale(1.045); }
 .home-profile-info { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; align-items: end; justify-content: space-between; gap: 5px; min-height: 90px; padding: 35px 10px 11px; border-radius: 0 0 16px 16px; background: linear-gradient(transparent,#0b0a09ee); }
-.home-profile-info small { display: block; margin-bottom: 4px; color: #f1b38b; font: 600 9px ui-monospace,monospace; letter-spacing: .06em; text-transform: uppercase; }
+.home-profile-info small { display: block; margin-bottom: 4px; color: #f1b38b; font: 600 10.5px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
 .home-profile-info strong { display: block; color: white; font-size: clamp(13px,1vw,17px); line-height: 1.15; font-weight: 650; }
 .home-profile-arrow { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid rgba(255,173,120,.32); border-radius: 50%; color: #ffad78; background: rgba(255,255,255,.08); font-size: 16px; transition: background .25s, border-color .25s, color .25s, transform .25s; }
 .home-profile:hover .home-profile-arrow, .home-profile:focus-visible .home-profile-arrow { color: #fff; border-color: #ffd1a9; background: linear-gradient(155deg, #ff985aad, #c65a2a83); transform: rotate(45deg); }
@@ -92,6 +93,8 @@ body, button, input, textarea { font-family: inherit; }
 .events-opening-art { min-height: 340px; max-width: 460px; }
 .event-archive, .team-collection, .alumni-collection, .achievements-collection { padding-top: clamp(48px, 5vw, 72px); }
 .archive-intro, .collection-heading { margin-bottom: 32px; }
+.collection-heading { max-width: 1400px; margin-inline: auto; justify-content: flex-end; text-align: right; }
+.achievements-collection .collection-heading { max-width: 1320px; }
 .event-archive .archive-grid { gap: 44px 22px; }
 .event-archive .event-tile:first-child .event-image, .event-archive .event-tile:last-child .event-image { max-height: 390px; }
 .team-opening { display: flex; flex-direction: column; justify-content: center; min-height: 475px; padding: clamp(38px,4vw,62px); }
@@ -127,6 +130,7 @@ body, button, input, textarea { font-family: inherit; }
 .portrait-alumni .portrait-photo::after { inset: 7px 7px 0; border-radius: 14px; }
 .portrait-photo img, .portrait-grid .portrait-card:first-child .portrait-photo img { aspect-ratio: 1.08; object-position: center 18%; box-shadow: none; }
 .portrait-info { padding: 16px 18px 18px; gap: 12px; }
+.portrait-info span { font-family: inherit; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; }
 .portrait-info h3 { font-size: clamp(19px,1.5vw,26px); }
 .portrait-alumni .portrait-info h3 { font-size: clamp(18px,1.3vw,23px); }
 .alumni-collection { padding-bottom: 75px; }
@@ -603,7 +607,7 @@ body, button, input, textarea { font-family: inherit; }
 .event-dialog-head h2 { font-size: clamp(28px, 3.6vw, 48px); line-height: 1.08; margin: 10px 0 14px; }
 .event-dialog-head p { max-width: 560px; color: #cfc5bc; font-size: 15px; line-height: 1.65; margin-bottom: 22px; }
 .event-dialog-gallery { margin-top: 24px; border-top: 1px solid rgba(255,173,120,.16); padding-top: 18px; }
-.gallery-label { margin-bottom: 12px; }
+.gallery-label { margin-bottom: 12px; font-family: inherit; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; }
 .gallery-strip {
   display: grid;
   grid-auto-flow: row;
@@ -642,8 +646,8 @@ body, button, input, textarea { font-family: inherit; }
 .photo-viewer-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 4px; }
 .photo-viewer-meta { display: flex; align-items: baseline; gap: 12px; min-width: 0; flex-wrap: wrap; }
 .photo-viewer-title { color: #f6efe8; font-size: clamp(16px, 1.5vw, 20px); font-weight: 650; letter-spacing: -.025em; }
-.photo-viewer-sub { color: #ffad78; font: 600 11px ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; }
-.photo-viewer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 2px 4px 0; color: #b6aba3; font: 600 11px ui-monospace, monospace; letter-spacing: .08em; }
+.photo-viewer-sub { color: #ffad78; font-family: inherit; font-size: 11.5px; font-weight: 600; line-height: 1.3; letter-spacing: .08em; text-transform: uppercase; }
+.photo-viewer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 2px 4px 0; color: #b6aba3; font-family: inherit; font-size: 11.5px; font-weight: 600; line-height: 1.3; letter-spacing: .06em; }
 .photo-viewer-counter { color: #eee5dd; }
 .photo-viewer-separator { color: #ff985b; margin-inline: 4px; }
 .photo-viewer-dots { display: flex; align-items: center; gap: 7px; }
@@ -926,7 +930,7 @@ body, button, input, textarea { font-family: inherit; }
   .team-opening .showcase-jump { min-height: 43px; padding: 0 15px; font-size: 13px; gap: 16px; }
   .team-opening-portraits { right: -5%; bottom: -21%; width: 76%; height: 47%; opacity: .45; }
   .team-collection, .alumni-collection, .achievements-collection { padding-top: 40px; }
-  .collection-heading { margin-bottom: 22px; }
+  .collection-heading { justify-content: flex-start; text-align: left; margin-bottom: 22px; }
   .portrait-grid, .alumni-grid { gap: 10px; }
   .portrait-grid .portrait-card:last-child:nth-child(4n + 1) { grid-column: auto; width: 100%; }
   .portrait-card { border-radius: 15px; }
@@ -935,7 +939,8 @@ body, button, input, textarea { font-family: inherit; }
   .portrait-photo img, .portrait-grid .portrait-card:first-child .portrait-photo img { aspect-ratio: .88; border-radius: 10px; }
   .portrait-info, .portrait-alumni .portrait-info { min-height: 83px; padding: 10px 11px 12px; flex-direction: row; align-items: flex-end; gap: 4px; }
   .portrait-info h3, .portrait-alumni .portrait-info h3 { font-size: clamp(15px, 4vw, 18px); line-height: 1.1; overflow-wrap: normal; }
-  .portrait-info span { font-size: 9px; letter-spacing: .035em; }
+  .portrait-info span { font-size: 10px; letter-spacing: .03em; }
+  .home-profile-info small { font-size: 9.5px; }
   .portrait-info a, .portrait-alumni .portrait-info a { width: 40px; height: 44px; border: 0; background: none; box-shadow: none; color: #ffad78; }
   .alumni-collection { padding-bottom: 58px; }
 

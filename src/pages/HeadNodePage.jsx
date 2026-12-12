@@ -5,7 +5,7 @@ export default function HeadNodePage() {
     <EventStoryPage
       title="Head"
       accent="Node"
-      eyebrow="CHAPTER ARCHIVE / SENIORS / JUNIORS"
+      eyebrow="SENIORS · JUNIORS"
       tagline="Insight Exchange: Guiding Through Experience."
       poster="/event-posters/head-node.webp"
       sections={[

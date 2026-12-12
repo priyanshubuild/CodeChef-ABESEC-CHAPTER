@@ -5,7 +5,7 @@ export default function TError3Page() {
     <EventStoryPage
       title="T-Error"
       accent="3.0"
-      eyebrow="CHAPTER ARCHIVE / DEBUGGING COMPETITION"
+      eyebrow="DEBUGGING COMPETITION"
       tagline="Find the bug, be the hero."
       poster="/event-posters/t-error.webp"
       sections={[

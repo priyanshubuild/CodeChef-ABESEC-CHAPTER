@@ -95,7 +95,6 @@ export default function EventStoryPage({
           <section className="event-detail-gallery" aria-label="More event photos">
             <div className="gallery-label">
               <span className="eyebrow">MORE FROM THE EVENT</span>
-              <span>Tap any photo to zoom ↗</span>
             </div>
             <div className="event-detail-grid">
               {gallery.map((src, index) => (

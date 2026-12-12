@@ -5,7 +5,7 @@ export default function ByondCodePage() {
     <EventStoryPage
       title="Beyond"
       accent="Code"
-      eyebrow="CHAPTER ARCHIVE / LEARNING / COMMUNITY"
+      eyebrow="LEARNING · COMMUNITY"
       tagline="Expert Guidance for Complex Problems."
       poster="/event-posters/beyond-code.webp"
       sections={[

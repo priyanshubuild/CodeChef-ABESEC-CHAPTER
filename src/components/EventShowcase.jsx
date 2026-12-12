@@ -66,7 +66,7 @@ function EventDialog({ event, onClose }) {
               <img src={`/${eventPosters[path]}`} alt={`${title} event poster`} decoding="async" />
             </button>
             <div className="event-dialog-head">
-              <span className="eyebrow">CHAPTER ARCHIVE / {detail.label}</span>
+              <span className="eyebrow">{detail.label}</span>
               <h2 id="event-dialog-title">{title}</h2>
               <p>{detail.description}</p>
               <Link to={path} className="button-link" onClick={onClose}>Explore the full event ↗</Link>
@@ -75,7 +75,6 @@ function EventDialog({ event, onClose }) {
           <div className="event-dialog-gallery">
             <div className="gallery-label">
               <span className="eyebrow">FROM THE EVENT</span>
-              <span>Tap a photo to explore ↗</span>
             </div>
             <div className="gallery-strip">
               {detail.photos.map((photo, index) => (
@@ -125,7 +124,6 @@ export default function EventShowcase({ events, featured = false }) {
               <div className="event-image">
                 <img src={`/${eventPosters[path]}`} alt="" loading="lazy" decoding="async" />
               </div>
-              {featured && <span className="event-frame-action" aria-hidden="true">VIEW DETAILS ↗</span>}
             </div>
             <div className="event-caption">
               <span>{eventDetails[path].label}</span>

@@ -5,7 +5,7 @@ export default function RustEdPage() {
     <EventStoryPage
       title="Rust -"
       accent="Ed"
-      eyebrow="CHAPTER ARCHIVE / RUST / WORKSHOP"
+      eyebrow="RUST · WORKSHOP"
       tagline="Code with Power, Build with Clout, Rust It Out!"
       poster="/event-posters/rust-ed.webp"
       sections={[

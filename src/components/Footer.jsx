@@ -15,7 +15,6 @@ export default function Footer() {
         <div className="footer-about">
           <Link to="/" className="footer-brand" aria-label="CodeChef ABESEC home">
             <span>CodeChef <em>ABESEC</em></span>
-            <small>THE CHAPTER</small>
           </Link>
           <p>Where code meets community. We build, solve, and grow together at ABES Engineering College.</p>
           <Link to="/events" className="footer-cta">Explore events <span aria-hidden="true">↗</span></Link>

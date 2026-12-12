@@ -5,7 +5,7 @@ export default function OnceUponACrimePage() {
     <EventStoryPage
       title="Once Upon A"
       accent="Crime"
-      eyebrow="CHAPTER ARCHIVE / LOGIC / CAMPUS CHALLENGE"
+      eyebrow="LOGIC · CAMPUS CHALLENGE"
       tagline="A Murder Mystery of Logic & Code."
       poster="/event-posters/once-upon-a-crime.webp"
       sections={[

@@ -9,12 +9,11 @@ export default function HomePage() {
   return <main className="home-page">
     <SequenceHero />
     <section id="chapter" className="site-section chapter-introduction">
-      <div className="section-index">THE CHAPTER</div>
       <div><h2>A chapter built<br />around <em>code.</em></h2></div>
       <div className="chapter-intro-side"><p>At ABES Engineering College in Ghaziabad, CodeChef ABESEC brings students together through programming challenges, technical events, and shared problem solving.</p><Link className="text-link" to="/team">Meet the team ↗</Link></div>
     </section>
     <section className="site-section home-events">
-      <div className="section-heading"><div><span className="eyebrow">CHAPTER EVENTS</span><h2>From the <em>archive.</em></h2></div><Link to="/events" className="text-link">All events ↗</Link></div>
+      <div className="section-heading"><div><h2>From the <em>archive.</em></h2></div><Link to="/events" className="text-link">All events ↗</Link></div>
       <EventShowcase events={events.slice(0,3)} featured />
     </section>
     <section className="site-section editorial-band"><p>Coding Together.<br /><em>Growing Together.</em></p><div><Link className="button-link" to="/events">Explore our events ↗</Link><a className="text-link" href="https://www.codechef.com/practice" target="_blank" rel="noreferrer">Practice on CodeChef ↗</a></div></section>

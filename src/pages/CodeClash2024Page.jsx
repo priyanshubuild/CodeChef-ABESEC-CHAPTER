@@ -5,7 +5,7 @@ export default function CodeClash2024Page() {
     <EventStoryPage
       title="Clash Of Coders"
       accent="4.0"
-      eyebrow="CHAPTER ARCHIVE / COMPETITIVE PROGRAMMING"
+      eyebrow="COMPETITIVE PROGRAMMING"
       tagline="Where Champions Are Coded."
       poster="/event-posters/clash-of-coders.webp"
       sections={[
