@@ -56,39 +56,39 @@ function EventDialog({ event, onClose }) {
           <button className="dialog-close" ref={closeRef} onClick={dismiss} aria-label={`Close ${title} details`}>
             Close <span aria-hidden="true">×</span>
           </button>
-          <button
-            type="button"
-            className="event-dialog-cover"
-            onClick={() => setPhotoIndex(0)}
-            aria-label={`Open ${title} event poster`}
-          >
-            <img src={`/${eventPosters[path]}`} alt={`${title} event poster`} decoding="async" />
-          </button>
-          <div className="event-dialog-body">
+          <div className="event-dialog-top">
+            <button
+              type="button"
+              className="event-dialog-cover"
+              onClick={() => setPhotoIndex(0)}
+              aria-label={`Open ${title} event poster`}
+            >
+              <img src={`/${eventPosters[path]}`} alt={`${title} event poster`} decoding="async" />
+            </button>
             <div className="event-dialog-head">
               <span className="eyebrow">CHAPTER ARCHIVE / {detail.label}</span>
               <h2 id="event-dialog-title">{title}</h2>
               <p>{detail.description}</p>
               <Link to={path} className="button-link" onClick={onClose}>Explore the full event ↗</Link>
             </div>
-            <div className="event-dialog-gallery">
-              <div className="gallery-label">
-                <span className="eyebrow">FROM THE EVENT</span>
-                <span>Tap a photo to explore ↗</span>
-              </div>
-              <div className="gallery-strip">
-                {detail.photos.map((photo, index) => (
-                  <button
-                    type="button"
-                    key={photo}
-                    className="gallery-photo"
-                    onClick={() => setPhotoIndex(index + 1)}
-                    aria-label={`Open ${title} event photo ${index + 1}`}
-                  >
-                    <img src={`/${photo}`} alt="" loading="eager" decoding="async" />
-                  </button>
-                ))}
-              </div>
+          </div>
+          <div className="event-dialog-gallery">
+            <div className="gallery-label">
+              <span className="eyebrow">FROM THE EVENT</span>
+              <span>Tap a photo to explore ↗</span>
+            </div>
+            <div className="gallery-strip">
+              {detail.photos.map((photo, index) => (
+                <button
+                  type="button"
+                  key={photo}
+                  className="gallery-photo"
+                  onClick={() => setPhotoIndex(index + 1)}
+                  aria-label={`Open ${title} event photo ${index + 1}`}
+                >
+                  <img src={`/${photo}`} alt="" loading="eager" decoding="async" />
+                </button>
+              ))}
             </div>
           </div>
         </div>

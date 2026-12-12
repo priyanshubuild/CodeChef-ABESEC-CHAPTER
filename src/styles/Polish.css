@@ -526,17 +526,61 @@ body, button, input, textarea { font-family: inherit; }
   .site-footer .footer-bottom { flex-direction: column; align-items: flex-start; gap: 7px; }
 }
 
-/* Event artwork leads the story; the gallery opens into a quiet lightbox (GPU-only transitions). */
-.event-dialog { will-change: transform, opacity; }
+/* Event artwork leads the story; everything fits cleanly in view with zero scrolling. */
+.event-dialog {
+  width: min(1020px, calc(100vw - 36px));
+  max-height: min(92dvh, 780px);
+  border: 1px solid rgba(255,173,120,.26);
+  border-radius: 26px;
+  background: linear-gradient(155deg, rgba(255,120,56,.07) 0%, rgba(36,22,17,.36) 38%, #151413 100%);
+  box-shadow: inset 0 1px rgba(255,209,169,.22), 0 36px 100px #000e;
+  will-change: transform, opacity;
+}
 .event-dialog[open] { animation: event-dialog-in .26s cubic-bezier(.22,1,.36,1) both; }
 .event-dialog[open].is-closing { animation: event-dialog-out .2s ease-in both; pointer-events: none; }
 .event-dialog::backdrop { animation: event-backdrop-in .24s ease-out both; }
 .event-dialog.is-closing::backdrop { animation: event-backdrop-out .2s ease-in both; }
-.event-dialog-cover { position: relative; display: grid; place-items: center; width: 100%; height: clamp(320px, 43vw, 560px); padding: 25px; border: 0; cursor: zoom-in; background: radial-gradient(ellipse at 50% 35%, #9b5b3838, transparent 66%), #171412; }
-.event-dialog-cover::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 65% 65% at 50% 45%, rgba(255, 132, 68, .14), transparent 72%); pointer-events: none; }
-.event-dialog-cover img { position: relative; width: min(100%, 470px); height: 100%; object-fit: contain; transition: transform .35s cubic-bezier(.22,1,.36,1); }
+.event-dialog-inner { position: relative; padding: clamp(24px, 3vw, 36px); }
+.dialog-close { position: absolute; top: 18px; right: 18px; float: none; margin: 0; z-index: 10; }
+.event-dialog-top {
+  display: grid;
+  grid-template-columns: minmax(220px, 310px) minmax(0, 1fr);
+  gap: clamp(22px, 3vw, 38px);
+  align-items: center;
+}
+.event-dialog-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  max-height: 310px;
+  padding: 14px;
+  border: 1px solid rgba(255,173,120,.22);
+  border-radius: 20px;
+  cursor: zoom-in;
+  background: radial-gradient(ellipse at 50% 42%, rgba(255,120,56,.14), transparent 72%), #11100f;
+  overflow: hidden;
+}
+.event-dialog-cover::before { content: none; }
+.event-dialog-cover img { position: relative; width: 100%; height: 100%; object-fit: contain; border-radius: 12px; transition: transform .35s cubic-bezier(.22,1,.36,1); }
 .event-dialog-cover:hover img { transform: scale(1.03); }
-.gallery-strip .gallery-photo { display: block; width: 100%; height: 185px; min-width: 0; margin: 0; padding: 0; overflow: hidden; border: 1px solid #ffffff40; border-radius: 16px; cursor: zoom-in; background: #282624; scroll-snap-align: start; transition: transform .28s cubic-bezier(.22,1,.36,1), border-color .28s, box-shadow .28s; }
+.event-dialog-head { padding-right: 78px; }
+.event-dialog-head h2 { font-size: clamp(28px, 3.6vw, 48px); line-height: 1.08; margin: 10px 0 14px; }
+.event-dialog-head p { max-width: 560px; color: #cfc5bc; font-size: 15px; line-height: 1.65; margin-bottom: 22px; }
+.event-dialog-gallery { margin-top: 24px; border-top: 1px solid rgba(255,173,120,.16); padding-top: 18px; }
+.gallery-label { margin-bottom: 12px; }
+.gallery-strip {
+  display: grid;
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  overflow: visible;
+  padding-bottom: 0;
+  scroll-snap-type: none;
+}
+.gallery-strip .gallery-photo { display: block; width: 100%; height: 126px; min-width: 0; margin: 0; padding: 0; overflow: hidden; border: 1px solid rgba(255,173,120,.20); border-radius: 14px; cursor: zoom-in; background: #1e1b19; transition: transform .28s cubic-bezier(.22,1,.36,1), border-color .28s, box-shadow .28s; }
 .gallery-strip .gallery-photo:hover, .gallery-strip .gallery-photo:focus-visible { transform: translateY(-4px); border-color: #ffac77; box-shadow: 0 12px 24px #0007; }
 .gallery-strip .gallery-photo img { display: block; width: 100%; height: 100%; border: 0; border-radius: 0; object-fit: cover; transition: transform .35s cubic-bezier(.22,1,.36,1); }
 .gallery-strip .gallery-photo:hover img { transform: scale(1.05); }
@@ -564,10 +608,21 @@ body, button, input, textarea { font-family: inherit; }
 @keyframes event-dialog-out { to { opacity: 0; transform: translate3d(0, 10px, 0) scale(.985); } }
 @keyframes event-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes event-backdrop-out { to { opacity: 0; } }
-@media (max-width: 700px) {
-  .event-dialog-cover { height: min(68dvh, 460px); padding: 18px; }
+@media (max-width: 760px) {
+  .event-dialog { width: calc(100vw - 20px); max-height: 92dvh; border-radius: 22px; }
+  .event-dialog-inner { padding: 18px; }
+  .dialog-close { top: 12px; right: 12px; min-height: 36px; padding: 4px 12px; font-size: 11px; }
+  .event-dialog-top { grid-template-columns: 1fr; gap: 14px; }
+  .event-dialog-cover { height: 185px; max-height: 185px; aspect-ratio: auto; padding: 10px; border-radius: 16px; }
+  .event-dialog-head { padding-right: 0; }
+  .event-dialog-head h2 { font-size: clamp(24px, 7vw, 32px); margin: 8px 0 8px; }
+  .event-dialog-head p { font-size: 13.5px; line-height: 1.52; margin-bottom: 14px; }
+  .event-dialog-head .button-link { min-height: 40px; padding: 8px 16px; font-size: 13px; }
+  .event-dialog-gallery { margin-top: 16px; padding-top: 14px; }
+  .gallery-label { margin-bottom: 10px; }
+  .gallery-strip { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
   .gallery-strip .gallery-photo,
-  .gallery-strip .gallery-photo img { height: 180px; }
+  .gallery-strip .gallery-photo img { height: 78px; border-radius: 11px; }
   .photo-viewer { width: calc(100vw - 16px); border-radius: 20px; }
   .photo-viewer-shell { min-height: min(76dvh, 700px); padding: 12px; }
   .photo-viewer-top { padding-inline: 4px; font-size: 11px; }
