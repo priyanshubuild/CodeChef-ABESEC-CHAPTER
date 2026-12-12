@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
 import SequenceHero from '../components/SequenceHero';
 import EventShowcase from '../components/EventShowcase';
+import useLenis from '../hooks/useLenis';
 import { events, team, achievements } from '../data/chapter';
 
 export default function HomePage() {
+  useLenis();
   return <main className="home-page">
     <SequenceHero />
     <section id="chapter" className="site-section chapter-introduction">

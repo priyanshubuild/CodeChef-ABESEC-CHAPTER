@@ -8,9 +8,9 @@ export default function useReveal(rootRef) {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         entry.target.animate([
-          { opacity: 0, transform: 'translateY(30px)' },
-          { opacity: 1, transform: 'translateY(0)' },
-        ], { duration: 680, easing: 'cubic-bezier(.2,.7,.2,1)' });
+          { opacity: .35, transform: 'translate3d(0, 18px, 0)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+        ], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
         observer.unobserve(entry.target);
       }
     }, { threshold: .12 });

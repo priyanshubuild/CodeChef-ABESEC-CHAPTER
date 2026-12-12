@@ -61,7 +61,7 @@
 .events-page .archive-grid { row-gap: 70px; }
 /* Prime/Netflix-like detail flow, without hiding the real chapter photography. */
 .event-dialog { position: fixed; inset: 0; width: min(1040px, calc(100vw - 36px)); max-width: none; max-height: min(90vh, 980px); margin: auto; padding: 0; overflow: auto; border: 1px solid #8d6147; border-radius: 18px; color: #eee7df; background: #171615; box-shadow: 0 35px 110px #000e; }
-.event-dialog::backdrop { background: #050505d9; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.event-dialog::backdrop { background: rgba(5, 5, 5, 0.86); }
 .event-dialog-inner { position: relative; }
 .dialog-close { position: sticky; top: 18px; float: right; z-index: 10; display: inline-flex; align-items: center; gap: 12px; margin: 18px 18px -65px 0; padding: 9px 13px 9px 17px; border: 1px solid #ffffff5c; border-radius: 999px; color: white; background: #141211e8; font-size: 12px; box-shadow: 0 5px 20px #0008; }
 .dialog-close span { font-size: 22px; line-height: .8; }

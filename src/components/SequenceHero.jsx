@@ -4,22 +4,39 @@ import ParticleMotto from './ParticleMotto';
 
 const LAST = 317;
 const POINTS = [[0, 0], [.08, 12], [.23, 80], [.34, 112], [.43, 142], [.69, 220], [.77, 265], [.82, 275], [.97, 317], [1, 317]];
-const frameURL = (index) => `/macbook-sequence/laptop-${String(index).padStart(4, '0')}.webp`;
+const MOBILE_QUERY = '(max-width: 700px)';
+
+const frameURL = (index, mobile) =>
+  `/${mobile ? 'macbook-sequence-mobile' : 'macbook-sequence'}/laptop-${String(index).padStart(4, '0')}.webp`;
+
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
 function frameAt(progress) {
   for (let i = 1; i < POINTS.length; i++) {
     if (progress <= POINTS[i][0]) {
       const [p0, f0] = POINTS[i - 1];
       const [p1, f1] = POINTS[i];
-      // Keep the fractional frame so the closing 20 images have smooth in-between poses.
+      // Keep the fractional frame so interpolation and the closing 20 poses glide smoothly.
       return clamp(f0 + (progress - p0) / (p1 - p0) * (f1 - f0), 0, LAST);
     }
   }
   return LAST;
 }
-function introVisibility(progress, reduced) {
+
+function progressAt(frame) {
+  for (let i = 1; i < POINTS.length; i++) {
+    if (frame <= POINTS[i][1]) {
+      const [p0, f0] = POINTS[i - 1];
+      const [p1, f1] = POINTS[i];
+      if (f1 === f0) return p0;
+      return clamp(p0 + (frame - f0) / (f1 - f0) * (p1 - p0), 0, 1);
+    }
+  }
+  return 1;
+}
+
+function introVisibility(progress, mobile, reduced) {
   if (reduced) return 1;
-  const mobile = window.innerWidth <= 700;
   // Hold the wide motto while the lid is closed; fade as it rises into the type.
   const start = mobile ? .065 : .085;
   const end = mobile ? .17 : .19;
@@ -27,24 +44,29 @@ function introVisibility(progress, reduced) {
   return 1 - t * t * (3 - 2 * t);
 }
 
+// Build a deterministic progressive fill order: coarse -> medium -> fine -> full.
+const SKELETON_ORDER = (() => {
+  const seen = new Set();
+  const order = [];
+  for (const stride of [16, 4, 2, 1]) {
+    for (let i = 0; i <= LAST; i += stride) {
+      if (!seen.has(i)) { seen.add(i); order.push(i); }
+    }
+    if (!seen.has(LAST)) { seen.add(LAST); order.push(LAST); }
+  }
+  return order;
+})();
+
 export default function SequenceHero() {
   const section = useRef(null);
   const canvas = useRef(null);
   const poster = useRef(null);
   const intro = useRef(null);
   const artwork = useRef(null);
-  const cache = useRef(new Map());
-  const pending = useRef(new Map());
-  const unavailable = useRef(new Set());
-  const current = useRef(0);
-  const drawn = useRef(-1);
-  const direction = useRef(1);
-  const active = useRef(false);
-  const alive = useRef(true);
+
   const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [failed, setFailed] = useState(false);
-  // The closed source frame sits to the right within its transparent 16:9 canvas.
-  // Ease that correction out as the lid opens and the later frames become centered.
+  const initialMobile = typeof window !== 'undefined' && window.matchMedia(MOBILE_QUERY).matches;
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -55,203 +77,392 @@ export default function SequenceHero() {
 
   useEffect(() => {
     if (reduced) return;
-    alive.current = true;
-    const posterElement = poster.current;
-    const memory = cache.current;
-    const inFlight = pending.current;
-    const missing = unavailable.current;
+
+    const sectionEl = section.current;
+    const canvasEl = canvas.current;
+    const posterEl = poster.current;
+    const introEl = intro.current;
+    const artworkEl = artwork.current;
+    if (!sectionEl || !canvasEl) return;
+
+    const context = canvasEl.getContext('2d', { alpha: true });
+    if (!context) return;
+
+    let disposed = false;
+    let mobile = window.matchMedia(MOBILE_QUERY).matches;
+    let sourceWidth = mobile ? 960 : 1440;
+    let bitmapLimit = mobile ? 36 : 40;
+    let concurrency = mobile ? 4 : 6;
+
+    // Compressed WebP Blobs for the full 318-frame sequence fit in ~4.5 MB (mobile) / ~9.6 MB (desktop).
+    const blobs = new Map();
+    // Rolling pool of already-decoded ImageBitmaps ready for instant GPU drawImage().
+    const bitmaps = new Map();
+    const decoding = new Set();
+    const inFlight = new Map();
+    const missing = new Set();
     const retries = new Map();
-    const mobile = window.matchMedia('(max-width: 700px)').matches;
-    const cacheLimit = mobile ? 7 : 14;
-    const concurrency = mobile ? 2 : 4;
-    let raf = 0;
-    let lastWidth = 0;
-    let lastHeight = 0;
-    let lastProgress = -1;
+
+    let targetFrame = 0;
+    let renderedFrame = 0;
+    let drawnKey = -1;
+    let direction = 1;
+    let active = true;
     let pageVisible = document.visibilityState === 'visible';
+    let raf = 0;
+    let lastTime = 0;
+    let lastIntroKey = '';
+    let lastCorrection = '';
+
+    // Cached geometry updated by ResizeObserver so the scroll/rAF loop does zero forced layouts.
+    let scrollRange = Math.max(1, sectionEl.offsetHeight - (sectionEl.firstElementChild?.clientHeight || window.innerHeight));
+    let canvasCssWidth = canvasEl.clientWidth || window.innerWidth;
+    let canvasCssHeight = canvasEl.clientHeight || Math.round(canvasCssWidth * 9 / 16);
+
+    const syncCanvasBackingSize = () => {
+      const dpr = window.devicePixelRatio || 1;
+      const ratio = Math.min(dpr, sourceWidth / Math.max(1, canvasCssWidth));
+      const width = Math.max(1, Math.round(canvasCssWidth * ratio));
+      const height = Math.max(1, Math.round(canvasCssHeight * ratio));
+      if (canvasEl.width !== width || canvasEl.height !== height) {
+        canvasEl.width = width;
+        canvasEl.height = height;
+        drawnKey = -1;
+      }
+    };
+    syncCanvasBackingSize();
+
+    const trimBitmaps = (limit = bitmapLimit) => {
+      if (bitmaps.size <= limit) return;
+      const anchor = targetFrame;
+      const sorted = [...bitmaps.keys()].sort((a, b) => Math.abs(a - anchor) - Math.abs(b - anchor));
+      for (let i = limit; i < sorted.length; i++) {
+        const key = sorted[i];
+        const entry = bitmaps.get(key);
+        entry?.dispose?.();
+        bitmaps.delete(key);
+      }
+    };
 
     const draw = (force = false) => {
-      const element = canvas.current;
-      if (!element) return;
-      const first = Math.floor(current.current);
+      if (disposed) return;
+      const first = Math.floor(renderedFrame);
       const second = Math.min(LAST, first + 1);
-      const blending = current.current >= 297 && memory.has(first) && memory.has(second);
-      const available = blending ? first : [...memory.keys()].sort((a, b) => Math.abs(a - current.current) - Math.abs(b - current.current))[0];
-      // Keep the poster in place until the identical opening frame can be drawn.
-      if (current.current === 0 && !memory.has(0)) return;
-      if (available === undefined) return;
-      const frameKey = blending ? current.current : available;
-      // ResizeObserver forces the only redraw needed when the canvas dimensions change.
-      if (!force && drawn.current === frameKey && lastWidth && lastHeight) return;
-      const rect = element.getBoundingClientRect();
-      // Render at the screen's native pixel density, up to the source frame's
-      // 1920px width. A lower mobile cap blurs the animated frame after the
-      // full-quality poster is replaced by canvas.
-      const ratio = Math.min(window.devicePixelRatio || 1, 1920 / Math.max(1, rect.width));
-      const width = Math.max(1, Math.round(rect.width * ratio));
-      const height = Math.max(1, Math.round(rect.height * ratio));
-      if (element.width !== width || element.height !== height) {
-        element.width = width;
-        element.height = height;
-        force = true;
+      const nearest = clamp(Math.round(renderedFrame), 0, LAST);
+      const blending = renderedFrame >= 297 && bitmaps.has(first) && bitmaps.has(second);
+
+      let primary = blending ? first : (bitmaps.has(nearest) ? nearest : undefined);
+      if (primary === undefined && bitmaps.size) {
+        let bestDist = Infinity;
+        for (const key of bitmaps.keys()) {
+          const dist = Math.abs(key - renderedFrame);
+          if (dist < bestDist) { bestDist = dist; primary = key; }
+        }
       }
-      const context = element.getContext('2d', { alpha: true });
-      if (!context) return;
+      if (primary === undefined) return;
+      if (renderedFrame === 0 && !bitmaps.has(0)) return;
+
+      const frameKey = blending ? renderedFrame : primary;
+      if (!force && drawnKey === frameKey) return;
+
+      const w = canvasEl.width;
+      const h = canvasEl.height;
       context.imageSmoothingEnabled = true;
       context.imageSmoothingQuality = 'high';
-      context.clearRect(0, 0, width, height);
-      context.drawImage(memory.get(available), 0, 0, width, height);
+      context.clearRect(0, 0, w, h);
+      context.drawImage(bitmaps.get(primary).image, 0, 0, w, h);
       if (blending) {
-        context.globalAlpha = current.current - first;
-        context.drawImage(memory.get(second), 0, 0, width, height);
+        context.globalAlpha = renderedFrame - first;
+        context.drawImage(bitmaps.get(second).image, 0, 0, w, h);
         context.globalAlpha = 1;
       }
-      if (poster.current) poster.current.style.opacity = '0';
-      drawn.current = frameKey;
-      lastWidth = width;
-      lastHeight = height;
-    };
-    const trim = (limit = cacheLimit) => {
-      if (memory.size <= limit) return;
-      const keep = new Set([...memory.keys()]
-        .sort((a, b) => Math.abs(a - current.current) - Math.abs(b - current.current))
-        .slice(0, limit));
-      for (const key of memory.keys()) if (!keep.has(key)) memory.delete(key);
-    };
-    const cancelPending = (shouldCancel) => {
-      for (const [index, image] of inFlight) {
-        if (!shouldCancel(index)) continue;
-        inFlight.delete(index);
-        image.onload = null;
-        image.onerror = null;
-        image.removeAttribute('src');
+      if (posterEl && posterEl.style.display !== 'none') {
+        posterEl.style.opacity = '0';
+        posterEl.style.display = 'none';
       }
+      drawnKey = frameKey;
     };
-    const pump = () => {
-      if (!active.current || !pageVisible) return;
-      const target = Math.round(current.current);
-      // A quick scroll can make queued prefetches obsolete. Give the visible pose priority.
-      cancelPending((index) => Math.abs(index - target) > (mobile ? 5 : 9));
-      if (inFlight.has(target)) inFlight.get(target).fetchPriority = 'high';
-      const order = [target, Math.floor(current.current), Math.ceil(current.current)];
-      for (let d = 1; d <= (mobile ? 3 : 7); d++) {
-        order.push(clamp(target + d * direction.current, 0, LAST));
-        if (d <= 2) order.push(clamp(target - d * direction.current, 0, LAST));
-      }
-      for (const index of order) {
-        if (memory.has(index) || inFlight.has(index) || missing.has(index)) continue;
-        if (index === 0 && posterElement?.naturalWidth) {
-          memory.set(0, posterElement);
-          trim();
-          draw();
-          continue;
+
+    const decodeBlob = async (index, blob) => {
+      if (disposed || bitmaps.has(index) || decoding.has(index)) return;
+      decoding.add(index);
+      try {
+        let bitmap = null;
+        if (typeof createImageBitmap === 'function') {
+          bitmap = await createImageBitmap(blob);
         }
-        if (index === 0 && posterElement && !posterElement.complete) continue;
-        if (inFlight.size >= concurrency) break;
-        const img = new Image();
-        img.decoding = 'async';
-        img.fetchPriority = index === target ? 'high' : 'low';
-        inFlight.set(index, img);
-        img.onload = async () => {
-          let timeout;
-          try {
-            await Promise.race([img.decode(), new Promise((resolve) => { timeout = setTimeout(resolve, 900); })]);
-          } catch { /* The loaded image can still be drawn. */ }
-          clearTimeout(timeout);
-          if (inFlight.get(index) !== img) return;
-          inFlight.delete(index);
-          if (!alive.current) return;
-          // An image that completed after leaving the hero must not refill its cache.
-          if (!active.current || !pageVisible) return;
-          memory.set(index, img);
-          trim();
+        if (disposed) { bitmap?.close?.(); return; }
+        if (bitmap) {
+          bitmaps.set(index, { image: bitmap, dispose: () => bitmap.close() });
+        } else {
+          // Fallback for environments without createImageBitmap(Blob)
+          const objectUrl = URL.createObjectURL(blob);
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = objectUrl;
+          await img.decode().catch(() => {});
+          URL.revokeObjectURL(objectUrl);
+          if (disposed) return;
+          bitmaps.set(index, { image: img });
+        }
+        trimBitmaps();
+        if (Math.abs(index - renderedFrame) <= 2 || !bitmaps.has(Math.round(renderedFrame))) {
           draw();
-          pump();
-        };
-        img.onerror = () => {
-          if (inFlight.get(index) !== img) return;
+        }
+      } catch {
+        // Ignore transient decode failure; fallback to nearest cached frame.
+      } finally {
+        decoding.delete(index);
+      }
+    };
+
+    const warmLocalWindow = () => {
+      const center = Math.round(targetFrame);
+      const localRadius = mobile ? 10 : 14;
+      for (let d = 0; d <= localRadius; d++) {
+        const ahead = clamp(center + d * direction, 0, LAST);
+        if (!bitmaps.has(ahead) && blobs.has(ahead)) decodeBlob(ahead, blobs.get(ahead));
+        if (d > 0 && d <= 5) {
+          const behind = clamp(center - d * direction, 0, LAST);
+          if (!bitmaps.has(behind) && blobs.has(behind)) decodeBlob(behind, blobs.get(behind));
+        }
+      }
+    };
+
+    const fetchFrame = (index, highPriority) => {
+      if (disposed || blobs.has(index) || inFlight.has(index) || missing.has(index)) return;
+      const controller = new AbortController();
+      inFlight.set(index, controller);
+      fetch(frameURL(index, mobile), {
+        signal: controller.signal,
+        priority: highPriority ? 'high' : 'low',
+      })
+        .then((res) => {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.blob();
+        })
+        .then((blob) => {
+          if (inFlight.get(index) !== controller) return;
           inFlight.delete(index);
+          if (disposed) return;
+          blobs.set(index, blob);
+          const dist = Math.abs(index - targetFrame);
+          if (dist <= (mobile ? 12 : 16) || bitmaps.size < 16) {
+            decodeBlob(index, blob);
+          }
+          pump();
+        })
+        .catch((err) => {
+          if (inFlight.get(index) !== controller) return;
+          inFlight.delete(index);
+          if (disposed || err?.name === 'AbortError') return;
           const attempts = (retries.get(index) || 0) + 1;
           retries.set(index, attempts);
           if (attempts >= 2) missing.add(index);
-          if (alive.current && index === target && !memory.size && attempts >= 2) setFailed(true);
-          if (alive.current) pump();
-        };
-        img.src = frameURL(index);
+          if (index === Math.round(targetFrame) && !bitmaps.size && attempts >= 2) setFailed(true);
+          pump();
+        });
+    };
+
+    const pump = () => {
+      if (disposed || !pageVisible) return;
+      warmLocalWindow();
+      if (inFlight.size >= concurrency) return;
+
+      const center = Math.round(targetFrame);
+      const immediate = [center, clamp(center + direction, 0, LAST), clamp(center - direction, 0, LAST)];
+      for (let d = 2; d <= (mobile ? 8 : 12); d++) {
+        immediate.push(clamp(center + d * direction, 0, LAST));
+        if (d <= 4) immediate.push(clamp(center - d * direction, 0, LAST));
+      }
+
+      for (const index of immediate) {
+        if (inFlight.size >= concurrency) return;
+        if (!blobs.has(index) && !inFlight.has(index) && !missing.has(index)) {
+          fetchFrame(index, Math.abs(index - center) <= 3);
+        }
+      }
+
+      // Only continue full background preloading while hero is active or warm.
+      if (!active && blobs.size > 64) return;
+      for (const index of SKELETON_ORDER) {
+        if (inFlight.size >= concurrency) return;
+        if (!blobs.has(index) && !inFlight.has(index) && !missing.has(index)) {
+          fetchFrame(index, false);
+        }
       }
     };
-    const update = () => {
-      raf = 0;
-      if (!active.current || !pageVisible) return;
-      const el = section.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const nextProgress = clamp(-rect.top / Math.max(1, rect.height - (el.firstElementChild?.clientHeight || window.innerHeight)), 0, 1);
-      const next = frameAt(nextProgress);
-      direction.current = next >= current.current ? 1 : -1;
-      current.current = next;
-      if (Math.abs(lastProgress - nextProgress) > .003) {
-        lastProgress = nextProgress;
-        const opacity = introVisibility(nextProgress, false);
-        intro.current.style.opacity = opacity;
-        intro.current.style.transform = `translate3d(0, ${-18 * (1 - opacity)}px, 0)`;
-        intro.current.style.pointerEvents = opacity < .05 ? 'none' : '';
-        intro.current.inert = opacity < .02;
-        artwork.current.style.setProperty('--sequence-correction', `${Math.max(0, 1 - next / 80) * 11}vw`);
+
+    const syncOverlays = (frame) => {
+      const progress = progressAt(frame);
+      const opacity = introVisibility(progress, mobile, false);
+      const opacityKey = opacity.toFixed(3);
+      if (introEl && opacityKey !== lastIntroKey) {
+        lastIntroKey = opacityKey;
+        introEl.style.opacity = opacityKey;
+        introEl.style.transform = `translate3d(0, ${(-18 * (1 - opacity)).toFixed(2)}px, 0)`;
+        introEl.style.pointerEvents = opacity < .05 ? 'none' : '';
+        introEl.inert = opacity < .02;
       }
+      if (artworkEl) {
+        const corr = `${(Math.max(0, 1 - frame / 80) * 11).toFixed(3)}vw`;
+        if (corr !== lastCorrection) {
+          lastCorrection = corr;
+          artworkEl.style.setProperty('--sequence-correction', corr);
+        }
+      }
+    };
+
+    const tick = (now) => {
+      raf = 0;
+      if (disposed || !active || !pageVisible) return;
+      const dt = lastTime ? clamp((now - lastTime) / 1000, 0.001, 0.05) : 1 / 60;
+      lastTime = now;
+
+      const diff = targetFrame - renderedFrame;
+      if (Math.abs(diff) < 0.015) {
+        renderedFrame = targetFrame;
+      } else {
+        const speed = mobile ? 11.5 : 14.5;
+        const maxStep = (mobile ? 170 : 240) * dt;
+        const rawStep = diff * (1 - Math.exp(-speed * dt));
+        renderedFrame += clamp(rawStep, -maxStep, maxStep);
+      }
+
+      syncOverlays(renderedFrame);
+      warmLocalWindow();
       draw();
+
+      if (Math.abs(targetFrame - renderedFrame) >= 0.015) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        lastTime = 0;
+      }
+    };
+
+    const ensureLoop = () => {
+      if (!raf && active && pageVisible) {
+        lastTime = 0;
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const onScroll = () => {
+      if (!active || !pageVisible) return;
+      const rectTop = sectionEl.getBoundingClientRect().top;
+      const nextProgress = clamp(-rectTop / scrollRange, 0, 1);
+      const nextTarget = frameAt(nextProgress);
+      if (nextTarget !== targetFrame) {
+        direction = nextTarget >= targetFrame ? 1 : -1;
+        targetFrame = nextTarget;
+      }
+      ensureLoop();
       pump();
     };
-    const scroll = () => { if (active.current && pageVisible && !raf) raf = requestAnimationFrame(update); };
-    let listening = false;
-    const listenForScroll = (enabled) => {
-      if (enabled === listening) return;
-      listening = enabled;
-      if (enabled) window.addEventListener('scroll', scroll, { passive: true });
-      else window.removeEventListener('scroll', scroll);
-    };
+
     const seedPoster = () => {
-      if (!alive.current || !posterElement?.naturalWidth) return;
-      memory.set(0, posterElement);
-      if (active.current && pageVisible) { draw(); pump(); }
+      if (disposed || !posterEl?.naturalWidth) return;
+      if (!bitmaps.has(0)) {
+        bitmaps.set(0, { image: posterEl });
+      }
+      if (active && pageVisible) {
+        draw(true);
+        pump();
+      }
     };
-    posterElement?.addEventListener('load', seedPoster);
-    if (posterElement?.complete) seedPoster();
+    posterEl?.addEventListener('load', seedPoster);
+    if (posterEl?.complete) seedPoster();
+
     const observer = new IntersectionObserver(([entry]) => {
-      active.current = entry.isIntersecting;
-      listenForScroll(active.current);
-      if (active.current) scroll();
-      else {
+      active = entry.isIntersecting;
+      if (active) {
+        onScroll();
+        pump();
+      } else {
         cancelAnimationFrame(raf);
         raf = 0;
-        cancelPending(() => true);
-        // Canvas keeps its last visible pixels; retain only nearby sources for return scrolling.
-        trim(2);
+        lastTime = 0;
+        // Keep a generous 20-frame window decoded and keep all compressed Blobs for instant return.
+        trimBitmaps(20);
       }
-    }, { rootMargin: '800px 0px' });
-    observer.observe(section.current);
-    const resize = new ResizeObserver(() => { if (active.current && pageVisible) { draw(true); scroll(); } });
-    resize.observe(canvas.current);
+    }, { rootMargin: '900px 0px' });
+    observer.observe(sectionEl);
+
+    const resize = new ResizeObserver(() => {
+      const nextMobile = window.matchMedia(MOBILE_QUERY).matches;
+      if (nextMobile !== mobile) {
+        mobile = nextMobile;
+        sourceWidth = mobile ? 960 : 1440;
+        bitmapLimit = mobile ? 36 : 40;
+        concurrency = mobile ? 4 : 6;
+        for (const controller of inFlight.values()) controller.abort();
+        inFlight.clear();
+        blobs.clear();
+        for (const entry of bitmaps.values()) entry.dispose?.();
+        bitmaps.clear();
+        missing.clear();
+        retries.clear();
+        drawnKey = -1;
+        if (posterEl) {
+          posterEl.style.display = '';
+          posterEl.style.opacity = '1';
+          posterEl.src = frameURL(0, mobile);
+        }
+      }
+      scrollRange = Math.max(1, sectionEl.offsetHeight - (sectionEl.firstElementChild?.clientHeight || window.innerHeight));
+      canvasCssWidth = canvasEl.clientWidth || window.innerWidth;
+      canvasCssHeight = canvasEl.clientHeight || Math.round(canvasCssWidth * 9 / 16);
+      syncCanvasBackingSize();
+      if (active && pageVisible) {
+        draw(true);
+        onScroll();
+      }
+    });
+    resize.observe(canvasEl);
+    resize.observe(sectionEl);
+
     const visibilityChange = () => {
       pageVisible = document.visibilityState === 'visible';
-      if (pageVisible) scroll();
-      else { cancelAnimationFrame(raf); raf = 0; cancelPending(() => true); trim(2); }
+      if (pageVisible) {
+        onScroll();
+        pump();
+      } else {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        lastTime = 0;
+        trimBitmaps(16);
+      }
     };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('visibilitychange', visibilityChange);
-    window.addEventListener('resize', scroll);
+    // Sync initial scroll position immediately (snap if reloading mid-page) and start warmup.
+    const initialProgress = clamp(-sectionEl.getBoundingClientRect().top / scrollRange, 0, 1);
+    const initialFrame = frameAt(initialProgress);
+    targetFrame = initialFrame;
+    renderedFrame = initialFrame;
+    syncOverlays(initialFrame);
+    pump();
+
     return () => {
-      alive.current = false;
-      active.current = false;
-      observer.disconnect(); resize.disconnect();
-      posterElement?.removeEventListener('load', seedPoster);
+      disposed = true;
+      active = false;
+      observer.disconnect();
+      resize.disconnect();
+      posterEl?.removeEventListener('load', seedPoster);
       document.removeEventListener('visibilitychange', visibilityChange);
-      listenForScroll(false);
-      window.removeEventListener('resize', scroll);
+      window.removeEventListener('scroll', onScroll);
       cancelAnimationFrame(raf);
-      memory.clear();
-      cancelPending(() => true);
+      for (const controller of inFlight.values()) controller.abort();
+      inFlight.clear();
+      blobs.clear();
+      for (const entry of bitmaps.values()) entry.dispose?.();
+      bitmaps.clear();
       missing.clear();
-      if (posterElement) posterElement.style.opacity = '1';
+      if (posterEl) {
+        posterEl.style.display = '';
+        posterEl.style.opacity = '1';
+      }
     };
   }, [reduced]);
 
@@ -264,8 +475,21 @@ export default function SequenceHero() {
           <Link className="text-link" to="/events">Explore events <span aria-hidden="true">↗</span></Link>
         </div>
         <div ref={artwork} className="sequence-image" style={{ '--sequence-correction': `${reduced ? 0 : 11}vw` }} aria-hidden="true">
-          <img ref={poster} src={reduced ? frameURL(210) : frameURL(0)} alt="" fetchPriority="high" width="1920" height="1080" />
-          {!reduced && !failed && <canvas ref={canvas} width="1920" height="1080" />}
+          <img
+            ref={poster}
+            src={frameURL(reduced ? 210 : 0, initialMobile)}
+            alt=""
+            fetchPriority="high"
+            width={initialMobile ? 960 : 1440}
+            height={initialMobile ? 540 : 810}
+          />
+          {!reduced && !failed && (
+            <canvas
+              ref={canvas}
+              width={initialMobile ? 960 : 1440}
+              height={initialMobile ? 540 : 810}
+            />
+          )}
         </div>
         {!reduced && <a className="sequence-skip" href="#chapter">Skip animation ↘</a>}
       </div>
