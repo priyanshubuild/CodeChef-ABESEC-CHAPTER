@@ -257,8 +257,8 @@ body, button, input, textarea { font-family: inherit; }
 /* Let the stage, chapter sections and footer share one charcoal field. The
    copper light belongs inside the glass panels, without hard section seams. */
 #main-content { background: linear-gradient(180deg, #171615 0%, #1d1917 27%, #171615 78%, #171615 100%); }
-.sequence-hero, .showcase-page, .site-footer { background-color: #171615; }
-.sequence-hero { background-color: transparent; }
+.site-footer { background-color: #171615; }
+.sequence-hero, .showcase-page, .team-page, .achievements-page { background: transparent; }
 .sequence-stage { background: radial-gradient(ellipse 75% 52% at 50% 41%, #272321bc 0%, #201d1b78 55%, transparent 100%); }
 .chapter-introduction, .editorial-band, .achievement-preview {
   background: radial-gradient(ellipse at 90% 90%, rgba(125,75,48,.16) 0%, transparent 55%),
@@ -1096,15 +1096,15 @@ body, button, input, textarea { font-family: inherit; }
   grid-template-columns: minmax(260px, .82fr) minmax(0, 1.18fr);
   gap: clamp(28px, 4vw, 56px);
   padding: clamp(26px, 3.6vw, 46px);
-  border: 1px solid rgba(255,173,120,.20);
+  border: 1px solid rgba(255,173,120,.24);
   border-radius: 28px;
-  background: linear-gradient(155deg, rgba(255,120,56,.075) 0%, rgba(44,21,15,.24) 44%, #161413 100%);
-  box-shadow: inset 0 1px rgba(255,209,169,.18), 0 24px 55px #0006;
+  background: linear-gradient(155deg, #251a15 0%, #1a1614 45%, #141312 100%);
+  box-shadow: inset 0 1px rgba(255,209,169,.20), 0 24px 55px #0008;
 }
-.contact-info { display: flex; flex-direction: column; gap: 26px; }
-.contact-mail { display: inline-flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: clamp(18px, 1.8vw, 25px); font-weight: 600; color: #fff; overflow-wrap: anywhere; transition: color .2s; }
+.contact-info { display: flex; flex-direction: column; gap: 24px; }
+.contact-mail { display: inline-flex; align-items: center; gap: 8px; margin: 8px 0 0; border: 0; text-decoration: none; font-size: clamp(18px, 1.8vw, 25px); font-weight: 600; color: #fff; overflow-wrap: anywhere; transition: color .2s; }
 .contact-mail:hover { color: #ffad78; }
-.contact-meta-block { padding-top: 20px; border-top: 1px solid rgba(255,173,120,.14); }
+.contact-meta-block { padding-top: 4px; border-top: 0; }
 .contact-meta-block p { margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: #d1c7be; }
 .contact-social { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .contact-social a { min-height: 40px; padding: 8px 16px; font-size: 13px; }
