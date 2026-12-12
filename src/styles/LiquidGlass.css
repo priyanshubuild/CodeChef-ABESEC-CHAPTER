@@ -8,9 +8,9 @@
   position: relative;
   overflow: hidden;
   color: var(--glass-ink);
-  background: linear-gradient(128deg, rgba(255,255,255,.11), rgba(255,255,255,.02) 34%, rgba(155,90,52,.08) 75%, rgba(255,255,255,.07)), rgba(23,22,21,.88);
-  border: 1px solid rgba(255,255,255,.26);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(255,255,255,.08), 0 24px 55px #0007;
+  background: linear-gradient(145deg, rgba(255,152,90,.06), rgba(255,255,255,.015) 36%, rgba(155,90,52,.06) 76%, rgba(255,255,255,.03)), rgba(22,20,19,.92);
+  border: 1px solid rgba(255,209,169,.16);
+  box-shadow: inset 0 1px 0 rgba(255,224,198,.16), 0 24px 55px #0007;
 }
 .chapter-introduction::before, .editorial-band::before, .achievement-preview::before,
 .events-opening::before, .team-opening::before, .achievements-opening::before,
@@ -20,36 +20,24 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(112deg, rgba(255,255,255,.07), transparent 32%, transparent 74%, rgba(255,168,110,.05));
+  background: linear-gradient(112deg, rgba(255,255,255,.045), transparent 32%, transparent 74%, rgba(255,168,110,.04));
 }
 .chapter-introduction > *, .editorial-band > *, .achievement-preview > *, .events-opening > *, .team-opening > *, .achievements-opening > * { position: relative; z-index: 1; }
 .team-opening-portraits { position: absolute; z-index: 0; }
 .team-opening::after { z-index: 1; }
 .chapter-intro-side p, .showcase-page p { color: #d6ccc4; }
 
-/* Photographs stay clear; crisp borders and inset highlights frame them without live blur passes. */
+/* Photographs stay clear; unified warm-charcoal and muted copper rim without white double-strokes. */
 .event-frame, .portrait-card, .achievement-feature, .achievement-lines > div,
 .event-dialog, .event-dialog-body, .site-page:not(.showcase-page) .contact-form input,
 .site-page:not(.showcase-page) .contact-form textarea {
-  background: linear-gradient(145deg, rgba(255,255,255,.11), rgba(255,255,255,.02) 45%, rgba(223,156,113,.07)), rgba(27,25,24,.88);
-  border-color: rgba(255,255,255,.26);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 0 rgba(255,255,255,.06), 0 18px 40px #0006;
+  background: linear-gradient(155deg, rgba(255,120,56,.065) 0%, rgba(44,21,15,.20) 42%, #161413 100%);
+  border-color: rgba(255,173,120,.18);
+  box-shadow: inset 0 1px 0 rgba(255,209,169,.16), 0 18px 40px #0006;
 }
 .event-frame, .portrait-card, .achievement-feature { position: relative; }
 .event-frame::before, .portrait-card::before, .achievement-feature::before { content: none; }
-.event-frame::after, .achievement-feature::after {
-  content: '';
-  position: absolute;
-  z-index: 2;
-  inset: 2px;
-  width: auto;
-  height: auto;
-  border: 1px solid rgba(255,255,255,.065);
-  border-radius: inherit;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.10);
-  pointer-events: none;
-}
-.portrait-card::after { content: none; }
+.event-frame::after, .portrait-card::after, .achievement-feature::after { content: none; }
 .event-frame .event-image img, .portrait-photo img, .achievement-visual img { filter: none; }
 .portrait-card:hover img, .achievement-feature:hover img { filter: none; }
 .event-frame .event-image, .portrait-photo img, .achievement-visual img { box-shadow: 0 4px 18px #0005; }

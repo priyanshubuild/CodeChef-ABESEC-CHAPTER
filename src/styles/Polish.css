@@ -259,13 +259,20 @@ body, button, input, textarea { font-family: inherit; }
 .sequence-hero { background-color: transparent; }
 .sequence-stage { background: radial-gradient(ellipse 75% 52% at 50% 41%, #272321bc 0%, #201d1b78 55%, transparent 100%); }
 .chapter-introduction, .editorial-band, .achievement-preview {
-  background: radial-gradient(ellipse at 90% 90%, #7d4b3029 0%, transparent 50%),
-    linear-gradient(125deg, #ffffff1f, #ffffff06 52%, #ad734519), #211d1bb5;
+  background: radial-gradient(ellipse at 90% 90%, rgba(125,75,48,.16) 0%, transparent 55%),
+    linear-gradient(145deg, rgba(255,152,90,.06), rgba(255,255,255,.015) 48%, rgba(173,115,69,.07)), #181615;
 }
 .home-events, .people-preview { background: transparent; }
 .site-footer { border-top: 0; background-color: transparent; background-image: radial-gradient(ellipse at 50% 0%, #a6502612, transparent 55%); }
 .chapter-introduction, .editorial-band, .achievement-preview { width: min(1440px, calc(100% - 48px)); }
-.achievement-preview { margin-bottom: 0; box-shadow: inset 0 1px #ffffff35, 0 12px 36px #0003; }
+.achievement-preview { margin-bottom: 0; box-shadow: inset 0 1px rgba(255,224,198,.15), 0 14px 38px #0004; }
+.achievement-lines > div {
+  background: #181615;
+  border: 1px solid rgba(255,173,120,.15);
+  box-shadow: inset 0 1px rgba(255,224,198,.08);
+  transition: border-color .25s ease, background-color .25s ease;
+}
+.achievement-lines > div:hover { border-color: rgba(255,173,120,.34); background: #1d1a18; }
 .chapter-introduction { grid-template-columns: minmax(0,1.2fr) minmax(280px,.85fr); gap: clamp(36px, 5vw, 90px); }
 .chapter-introduction .section-index { grid-column: 1 / -1; padding: 0; margin-bottom: -26px; }
 .home-events, .people-preview { padding-block: clamp(66px, 6vw, 95px); }
@@ -279,19 +286,33 @@ body, button, input, textarea { font-family: inherit; }
 .event-archive .event-frame .event-image { width: 100%; }
 .event-archive .event-frame .event-image img { width: 100%; height: 100%; object-fit: cover; }
 
-/* Portrait sources have different aspect ratios. Show the whole image against
-   a matching backplate instead of cutting off faces at a fixed crop line. */
+/* Achievement cards share the chapter's restrained copper hairline and deep portrait stage. */
+.achievement-feature {
+  border: 1px solid rgba(255,173,120,.20);
+  background: linear-gradient(155deg, rgba(255,120,56,.085) 0%, rgba(44,21,15,.26) 42%, #161413 100%);
+  box-shadow: inset 0 1px rgba(255,209,169,.20), 0 18px 40px #0006;
+  transition: transform .36s cubic-bezier(.22,1,.36,1), border-color .3s, box-shadow .32s;
+}
+.achievement-feature:hover, .achievement-feature:focus-within {
+  transform: translateY(-6px);
+  border-color: #ff9a59;
+  box-shadow: inset 0 1px rgba(255,209,169,.32), 0 24px 46px #0009, 0 0 28px rgba(255,120,56,.20);
+}
 .achievement-visual,
 .achievement-feature:first-child .achievement-visual,
 .achievement-feature:not(:first-child) .achievement-visual {
   min-height: 0; height: clamp(320px, 29vw, 400px);
-  background: radial-gradient(ellipse at 50% 85%, #43342b 0%, #2b2521 43%, #24201e 85%);
+  background: radial-gradient(ellipse at 50% 88%, rgba(255,120,56,.16) 0%, #241d19 46%, #161413 92%);
 }
 .achievement-visual img {
   min-height: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom;
-  filter: saturate(.95);
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,.07);
+  filter: none;
+  box-shadow: none;
+  transition: transform .48s cubic-bezier(.22,1,.36,1);
 }
-.achievement-feature:hover img { transform: scale(1.015); }
+.achievement-feature:hover img { transform: scale(1.02); }
 .achievement-feature:first-child .achievement-story { align-self: center; }
 .achievement-feature:not(:first-child) .achievement-story { padding-block: 26px 32px; }
 .achievement-feature:not(:first-child) .achievement-story h3 { margin-top: 12px; }
@@ -836,29 +857,46 @@ body, button, input, textarea { font-family: inherit; }
 
 /* Action controls share the selected dock capsule's copper glass. Image tiles
    remain image surfaces, and destructive admin actions retain their warning color. */
-:is(.text-link, .button-link, .showcase-jump, .site-footer .footer-cta,
-    .contact-social a, .site-footer .footer-social a,
-    .event-archive .event-frame-action, .home-events .event-frame-action, .dialog-close,
-    .photo-viewer-close, .photo-viewer-step, .auth-page button[type="submit"],
-    button.bg-blue-600,
-    .editorial-band .button-link, .editorial-band .text-link) {
+/* Primary CTAs carry the vivid copper fill; secondary navigation pills stay understated until hovered. */
+:is(.text-link, .showcase-jump,
+    .contact-social a, .site-footer .footer-social a, .dialog-close,
+    .photo-viewer-close, .photo-viewer-step, .editorial-band .text-link) {
+  color: #f3ece5;
+  border: 1px solid rgba(255,173,120,.26);
+  border-radius: 999px;
+  background: rgba(255,255,255,.05);
+  box-shadow: inset 0 1px rgba(255,255,255,.12), 0 8px 18px #0004;
+}
+:is(.text-link, .showcase-jump,
+    .contact-social a, .site-footer .footer-social a, .dialog-close,
+    .photo-viewer-close, .photo-viewer-step, .editorial-band .text-link):hover,
+.achievement-feature:hover .showcase-jump {
+  color: #fff;
+  border-color: #ffd1a9;
+  background: var(--dock-capsule-hover-bg), #28211d;
+  box-shadow: var(--dock-capsule-shadow);
+}
+:is(.sequence-intro .text-link, .button-link, .site-footer .footer-cta,
+    .event-archive .event-frame-action, .home-events .event-frame-action,
+    .auth-page button[type="submit"], button.bg-blue-600,
+    .editorial-band .button-link) {
   color: #fff2e8;
   border: 1px solid #ffd1a980;
   border-radius: 999px;
   background: var(--dock-capsule-bg), #28211d;
   box-shadow: var(--dock-capsule-shadow);
 }
-:is(.text-link, .button-link, .showcase-jump, .site-footer .footer-cta,
-    .contact-social a, .site-footer .footer-social a,
-    .event-archive .event-frame-action, .home-events .event-frame-action, .dialog-close,
-    .photo-viewer-close, .photo-viewer-step, .auth-page button[type="submit"],
-    button.bg-blue-600,
-    .editorial-band .button-link, .editorial-band .text-link):hover {
+:is(.sequence-intro .text-link, .button-link, .site-footer .footer-cta,
+    .event-archive .event-frame-action, .home-events .event-frame-action,
+    .auth-page button[type="submit"], button.bg-blue-600,
+    .editorial-band .button-link):hover {
   color: #fff;
   border-color: #ffd1a9;
   background: var(--dock-capsule-hover-bg), #28211d;
   box-shadow: var(--dock-capsule-shadow);
 }
+.site-footer .footer-social a { border-radius: 14px; }
+.site-footer .footer-social a:hover { border-radius: 14px; }
 .portrait-info a, .portrait-alumni .portrait-info a {
   width: 40px;
   height: 40px;
