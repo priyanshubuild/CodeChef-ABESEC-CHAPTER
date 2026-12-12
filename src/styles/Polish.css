@@ -1,5 +1,6 @@
 /* Keep the content close enough to read as a composition at large widths. */
 :root { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+:root, html, body { background-color: #171615; }
 html, body { overscroll-behavior-x: none; }
 a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
@@ -80,10 +81,11 @@ body, button, input, textarea { font-family: inherit; }
 .contact-social { flex-wrap: wrap; }
 
 /* Tighter inner pages: keep the copy beside the photography instead of leaving voids. */
-.showcase-page { padding-left: max(24px, calc((100vw - 1440px)/2)); padding-right: max(24px, calc((100vw - 1440px)/2)); }
+.showcase-page { display: flow-root; padding-left: max(24px, calc((100vw - 1440px)/2)); padding-right: max(24px, calc((100vw - 1440px)/2)); }
 .showcase-page h1 { font-size: clamp(58px,7.1vw,112px); line-height: 1.01; }
 .showcase-page h2 { font-size: clamp(40px,4.3vw,68px); }
-.events-opening, .team-opening, .achievements-opening { margin-top: clamp(86px, 7.5vw, 106px); border-radius: 34px; }
+.events-opening, .team-opening, .achievements-opening { margin-top: 0; border-radius: 34px; }
+.team-page, .achievements-page { padding-top: clamp(86px, 7.5vw, 106px); }
 .events-opening { min-height: 460px; padding: clamp(38px,4vw,60px); }
 .events-opening h1 { margin: 24px 0 20px; }
 .events-opening-copy p { margin-bottom: 22px; }
@@ -168,7 +170,8 @@ body, button, input, textarea { font-family: inherit; }
   .home-profile-arrow { width: 24px; height: 24px; }
   .showcase-page { padding-inline: 18px; }
   .showcase-page h1 { font-size: clamp(50px,12vw,76px); }
-  .events-opening, .team-opening, .achievements-opening { margin-top: 82px; border-radius: 26px; }
+  .events-opening, .team-opening, .achievements-opening { margin-top: 0; border-radius: 26px; }
+  .team-page, .achievements-page { padding-top: 74px; }
   .events-opening { min-height: 0; padding: 32px 24px 20px; }
   .events-opening-art { min-height: 240px; }
   .team-opening { min-height: 480px; padding: 34px 24px; }
@@ -197,30 +200,59 @@ body, button, input, textarea { font-family: inherit; }
   .home-profile, .home-profile img, .text-link, .site-footer .footer-columns a { transition: none; }
 }
 
-/* A quiet static coordinate field behind the chapter — zero continuous GPU repaints or mask transforms. */
-#main-content { position: relative; isolation: isolate; overflow-x: clip; }
-#main-content::before {
+/* Dual-layer GPU-composited coordinate field behind the chapter — transform-only, zero repaints. */
+#main-content {
   --grid-size: 84px;
+  position: relative;
+  display: flow-root;
+  isolation: isolate;
+  overflow-x: clip;
+}
+#main-content::before,
+#main-content::after {
   content: '';
   position: fixed;
   z-index: 0;
-  inset: 0;
+  inset: calc(var(--grid-size) * -3);
   pointer-events: none;
+  will-change: transform;
+}
+#main-content::before {
   background-image:
-    radial-gradient(circle, rgba(224, 151, 104, .22) 1px, transparent 1.6px),
-    linear-gradient(rgba(218, 161, 122, .075) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(218, 161, 122, .075) 1px, transparent 1px);
+    radial-gradient(circle, rgba(232, 156, 106, .26) 1.15px, transparent 1.75px),
+    linear-gradient(rgba(218, 161, 122, .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(218, 161, 122, .08) 1px, transparent 1px);
   background-size: var(--grid-size) var(--grid-size);
   background-position: calc(var(--grid-size) / 2) calc(var(--grid-size) / 2), 0 0, 0 0;
-  -webkit-mask-image: radial-gradient(ellipse 95% 78% at 50% 48%, #000 15%, transparent 100%);
-  mask-image: radial-gradient(ellipse 95% 78% at 50% 48%, #000 15%, transparent 100%);
+  animation: chapter-grid-drift 16s linear infinite;
+}
+#main-content::after {
+  --grid-macro: calc(var(--grid-size) * 2);
+  background-image:
+    radial-gradient(circle, rgba(255, 138, 72, .20) 1.5px, transparent 2.4px),
+    linear-gradient(rgba(255, 148, 86, .038) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 148, 86, .038) 1px, transparent 1px);
+  background-size: var(--grid-macro) var(--grid-macro);
+  background-position: var(--grid-size) var(--grid-size), 0 0, 0 0;
+  animation: chapter-grid-counter 34s linear infinite;
+}
+@keyframes chapter-grid-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--grid-size), var(--grid-size), 0); }
+}
+@keyframes chapter-grid-counter {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(calc(var(--grid-size) * -2), calc(var(--grid-size) * 2), 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #main-content::before, #main-content::after { animation: none; }
 }
 #main-content > * { position: relative; z-index: 1; }
 .sequence-stage::before { content: none; }
 .sequence-image { z-index: 1; will-change: transform; contain: layout style; }
 .sequence-intro { will-change: transform, opacity; }
 @media (max-width: 700px) {
-  #main-content::before { --grid-size: 72px; }
+  #main-content { --grid-size: 72px; }
 }
 
 /* The chapter motto leads the opening, with a calm hierarchy beside the laptop. */
@@ -885,7 +917,8 @@ body, button, input, textarea { font-family: inherit; }
   .event-archive .event-caption span:first-child { margin-bottom: 5px; }
   .event-archive .event-caption h3 { font-size: 17px; }
 
-  .team-opening, .achievements-opening { margin-top: 74px; border-radius: 23px; padding: 26px 20px; }
+  .team-opening, .achievements-opening { margin-top: 0; border-radius: 23px; padding: 26px 20px; }
+  .team-page, .achievements-page { padding-top: 74px; }
   .team-opening { min-height: 360px; justify-content: flex-start; }
   .team-opening h1 { margin: 18px 0 14px; }
   .team-opening-bottom { gap: 14px; }
