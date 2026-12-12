@@ -58,8 +58,8 @@ export default function ParticleMotto({ reduced }) {
     let lastImpulse = 0;
     let lastTick = 0;
     const mobile = window.matchMedia('(max-width: 700px)').matches;
-    const spacing = mobile ? 4.7 : STEP;
-    const dotSize = mobile ? 4.05 : DOT_SIZE;
+    const spacing = mobile ? 3.2 : STEP;
+    const dotSize = mobile ? 3.08 : DOT_SIZE;
     let inViewport = true;
     let visible = document.visibilityState === 'visible';
     const sprites = {
@@ -131,18 +131,20 @@ export default function ParticleMotto({ reduced }) {
       if (disposed) return;
       const box = title.getBoundingClientRect();
       cachedBox = box;
-      // Keep the crisp dot edges on high-density phone screens too.
-      const nextRatio = Math.min(devicePixelRatio || 1, 2);
+      // Keep crisp jewel dot edges on high-density phone screens while staying identical on desktop.
+      const nextRatio = Math.min(devicePixelRatio || 1, mobile ? 2.5 : 2);
       const geometry = `${box.width}:${box.height}:${nextRatio}`;
       if (geometry === lastGeometry && particles.current.length) return;
       lastGeometry = geometry;
       ratio = nextRatio;
       surface.width = Math.round((box.width + PADDING * 2) * ratio);
       surface.height = Math.round((box.height + PADDING * 2) * ratio);
+      const maskScale = mobile ? 2 : 1;
       const mask = document.createElement('canvas');
-      mask.width = Math.ceil(box.width);
-      mask.height = Math.ceil(box.height);
+      mask.width = Math.max(1, Math.ceil(box.width * maskScale));
+      mask.height = Math.max(1, Math.ceil(box.height * maskScale));
       const pen = mask.getContext('2d', { willReadFrequently: true });
+      if (maskScale !== 1) pen.scale(maskScale, maskScale);
       pen.textBaseline = 'alphabetic';
       for (const line of title.querySelectorAll('.motto-line')) {
         const rect = line.getBoundingClientRect();
@@ -155,12 +157,15 @@ export default function ParticleMotto({ reduced }) {
         pen.fillText(line.textContent, rect.left - box.left, rect.top - box.top + (rect.height - ink) / 2 + metrics.actualBoundingBoxAscent);
       }
       const { data, width, height } = pen.getImageData(0, 0, mask.width, mask.height);
+      const alphaThreshold = mobile ? 92 : 110;
       const next = [];
-      for (let y = 0; y < height; y += spacing) {
-        for (let x = 0; x < width; x += spacing) {
-          const px = (Math.floor(y) * width + Math.floor(x)) * 4;
+      for (let y = 0; y < box.height; y += spacing) {
+        const my = Math.min(height - 1, Math.floor(y * maskScale));
+        for (let x = 0; x < box.width; x += spacing) {
+          const mx = Math.min(width - 1, Math.floor(x * maskScale));
+          const px = (my * width + mx) * 4;
           const coverage = data[px + 3];
-          if (coverage < 110) continue;
+          if (coverage < alphaThreshold) continue;
           const copper = data[px] > data[px + 1] * 1.15;
           const glint = Math.sin(x * 1.57 + y * 2.41) > .989;
           const hashX = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -185,7 +190,9 @@ export default function ParticleMotto({ reduced }) {
     const scatter = (amount, center = pointer.current) => {
       const list = particles.current;
       if (!list.length || !center) return;
-      const radius = Math.min(102, Math.max(68, cachedBox.width * .105));
+      const radius = mobile
+        ? Math.min(115, Math.max(88, cachedBox.width * .28))
+        : Math.min(102, Math.max(68, cachedBox.width * .105));
       const radiusSq = radius * radius;
       let touched = false;
       for (let i = 0; i < list.length; i++) {
@@ -231,7 +238,7 @@ export default function ParticleMotto({ reduced }) {
       if (!event.touches.length) return;
       refreshBox();
       position(event.touches[0]);
-      scatter(.72);
+      scatter(.92);
     };
     const touchMove = (event) => {
       if (!event.touches.length) return;
