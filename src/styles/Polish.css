@@ -195,14 +195,14 @@ body, button, input, textarea { font-family: inherit; }
   .home-profile, .home-profile img, .text-link, .site-footer .footer-columns a { transition: none; }
 }
 
-/* A quiet coordinate field behind the chapter, animated purely on the GPU compositor. */
+/* A quiet static coordinate field behind the chapter — zero continuous GPU repaints or mask transforms. */
 #main-content { position: relative; isolation: isolate; overflow-x: clip; }
 #main-content::before {
   --grid-size: 84px;
   content: '';
   position: fixed;
   z-index: 0;
-  inset: calc(var(--grid-size) * -1);
+  inset: 0;
   pointer-events: none;
   background-image:
     radial-gradient(circle, rgba(224, 151, 104, .22) 1px, transparent 1.6px),
@@ -212,39 +212,13 @@ body, button, input, textarea { font-family: inherit; }
   background-position: calc(var(--grid-size) / 2) calc(var(--grid-size) / 2), 0 0, 0 0;
   -webkit-mask-image: radial-gradient(ellipse 95% 78% at 50% 48%, #000 15%, transparent 100%);
   mask-image: radial-gradient(ellipse 95% 78% at 50% 48%, #000 15%, transparent 100%);
-  will-change: transform;
-  animation: chapter-grid-drift 42s linear infinite;
 }
-.cursor-aura {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 0;
-  width: 540px;
-  height: 540px;
-  margin: -270px 0 0 -270px;
-  border-radius: 50%;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(circle, rgba(255, 134, 68, .16) 0%, rgba(255, 168, 110, .06) 36%, transparent 70%);
-  will-change: transform, opacity;
-  transition: opacity .35s ease;
-}
-#main-content > *:not(.cursor-aura) { position: relative; z-index: 1; }
+#main-content > * { position: relative; z-index: 1; }
 .sequence-stage::before { content: none; }
 .sequence-image { z-index: 1; will-change: transform; contain: layout style; }
 .sequence-intro { will-change: transform, opacity; }
-@keyframes chapter-grid-drift {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(var(--grid-size), var(--grid-size), 0); }
-}
 @media (max-width: 700px) {
-  #main-content::before { --grid-size: 72px; animation: none; }
-  .cursor-aura { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  #main-content::before { animation: none; }
-  .cursor-aura { display: none; }
+  #main-content::before { --grid-size: 72px; }
 }
 
 /* The chapter motto leads the opening, with a calm hierarchy beside the laptop. */
@@ -416,7 +390,7 @@ body, button, input, textarea { font-family: inherit; }
   background: radial-gradient(ellipse 48% 75% at 7% 95%, #79381526, transparent 80%),
     linear-gradient(180deg, #171615, #121318 22%, #101116 70%);
 }
-.site-footer::before { content: ''; position: absolute; z-index: -1; width: min(600px, 80vw); aspect-ratio: 1; left: var(--glass-x, 8%); top: var(--glass-y, 30%); transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #ff783824, #ff78380d 28%, transparent 68%); pointer-events: none; transition: opacity .35s; }
+.site-footer::before { content: none; }
 .site-footer .footer-kicker { display: block; margin-bottom: 22px; color: #ffad78; font: 650 11px ui-monospace, monospace; letter-spacing: .18em; }
 .site-footer h2 { margin: 0 0 18px; font-size: clamp(33px, 3.2vw, 49px); line-height: 1.12; letter-spacing: -.045em; }
 .site-footer h2 em { font-family: inherit; font-style: normal; font-weight: inherit; letter-spacing: inherit; }
@@ -481,7 +455,7 @@ body, button, input, textarea { font-family: inherit; }
   padding: 0 max(24px, calc((100vw - 1440px)/2)) 110px;
   background: radial-gradient(ellipse 60% 100% at 5% 100%, #713b2425, transparent 80%), linear-gradient(180deg, #171615, #111110 24%, #10100f);
 }
-.site-footer::before { opacity: .2; }
+.site-footer::before { content: none; }
 .site-footer .footer-inner { position: relative; max-width: 1440px; margin: auto; border-top: 1px solid #ff985b69; }
 .site-footer .footer-inner::before { content: ''; position: absolute; left: 0; top: -1px; width: 115px; height: 2px; background: #ff7838; box-shadow: 0 0 22px #ff783884; }
 .site-footer .footer-main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(150px, .65fr) minmax(260px, .85fr); gap: clamp(35px, 6vw, 120px); padding: clamp(62px, 7vw, 98px) 0 75px; }
@@ -719,30 +693,16 @@ body, button, input, textarea { font-family: inherit; }
   .site-footer .footer-main { padding-bottom: 55px; }
   .site-footer { padding-bottom: calc(115px + env(safe-area-inset-bottom)); }
 }
-/* Keep the glass edge treatment while avoiding many full-card blur passes on phones. */
+/* Keep mobile chrome light with a restrained dock blur and zero card/image blur passes. */
 @media (max-width: 700px) {
-  .chapter-introduction, .editorial-band, .achievement-preview,
-  .events-opening, .team-opening, .achievements-opening,
-  .event-frame, .portrait-card, .achievement-feature,
-  .chapter-nav .chapter-brand,
-  .text-link, .showcase-jump, .button-link, .event-frame-action, .dialog-close,
-  .photo-viewer-close, .photo-viewer-step {
+  .chapter-nav .chapter-brand {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-  .chapter-introduction::before, .editorial-band::before, .achievement-preview::before,
-  .events-opening::before, .team-opening::before, .achievements-opening::before {
-    animation: none;
-  }
-  .home-events .event-image::before {
-    filter: none;
-    opacity: .16;
   }
   .chapter-nav .glass-nav {
     -webkit-backdrop-filter: blur(10px) saturate(140%);
     backdrop-filter: blur(10px) saturate(140%);
   }
-  #main-content::before { animation: none; }
 }
 @media (max-width: 370px) {
   .chapter-nav .glass-nav a { font-size: 10.5px; }
