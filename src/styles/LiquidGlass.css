@@ -47,7 +47,8 @@
   border-color: rgba(255,255,255,.32);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.26), inset 0 -1px 0 rgba(255,255,255,.06), 0 18px 40px #0006;
 }
-.event-frame, .portrait-card, .achievement-feature { position: relative; -webkit-backdrop-filter: blur(8px) saturate(128%); backdrop-filter: blur(8px) saturate(128%); }
+.event-frame, .achievement-feature { position: relative; -webkit-backdrop-filter: blur(8px) saturate(128%); backdrop-filter: blur(8px) saturate(128%); }
+.portrait-card { position: relative; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .event-frame::before, .portrait-card::before, .achievement-feature::before {
   content: '';
   position: absolute;
@@ -55,15 +56,15 @@
   inset: 0;
   width: auto;
   height: auto;
-  border: 1px solid rgba(255,255,255,.27);
+  border: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(270px circle at var(--glass-x, 50%) var(--glass-y, 0%), rgba(255,255,255,.25), transparent 73%);
-  opacity: .5;
+  background: radial-gradient(270px circle at var(--glass-x, 50%) var(--glass-y, 0%), rgba(255,255,255,.18), transparent 73%);
+  opacity: .45;
   transition: opacity .3s;
 }
-.event-frame:hover::before, .portrait-card:hover::before, .achievement-feature:hover::before { opacity: 1; }
-.event-frame::after, .portrait-card::after, .achievement-feature::after {
+.event-frame:hover::before, .portrait-card:hover::before, .achievement-feature:hover::before { opacity: .9; }
+.event-frame::after, .achievement-feature::after {
   content: '';
   position: absolute;
   z-index: 2;
@@ -75,6 +76,7 @@
   box-shadow: inset 0 2px 1px rgba(255,255,255,.11), inset 2px 0 1px rgba(255,255,255,.04);
   pointer-events: none;
 }
+.portrait-card::after { content: none; }
 .event-frame .event-image img, .portrait-photo img, .achievement-visual img { filter: none; }
 .portrait-card:hover img, .achievement-feature:hover img { filter: none; }
 .event-frame .event-image, .portrait-photo img, .achievement-visual img { box-shadow: 0 4px 18px #0005; }
