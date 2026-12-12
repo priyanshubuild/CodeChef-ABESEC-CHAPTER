@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
 const MotionImage = motion.img;
 
-export default function PhotoViewer({ images, initialIndex, title, onClose }) {
+export default function PhotoViewer({ images, initialIndex, title, hasPoster = true, onClose }) {
   const dialogRef = useRef(null);
   const closeTimer = useRef(null);
   const [index, setIndex] = useState(initialIndex);
@@ -54,7 +54,9 @@ export default function PhotoViewer({ images, initialIndex, title, onClose }) {
           <div className="photo-viewer-meta">
             <span className="photo-viewer-title">{title}</span>
             <span className="photo-viewer-sub">
-              {index === 0 ? 'Event Poster' : `Moment ${index} of ${images.length - 1}`}
+              {hasPoster && index === 0
+                ? 'Event Poster'
+                : `Moment ${hasPoster ? index : index + 1} of ${hasPoster ? images.length - 1 : images.length}`}
             </span>
           </div>
           <button type="button" className="photo-viewer-close" onClick={dismiss} aria-label="Close image viewer">
@@ -91,11 +93,11 @@ export default function PhotoViewer({ images, initialIndex, title, onClose }) {
             <div className="photo-viewer-dots" role="tablist" aria-label="Select photo">
               {images.map((src, i) => (
                 <button
-                  key={src}
+                  key={`${src}-${i}`}
                   type="button"
                   role="tab"
                   aria-selected={i === index}
-                  aria-label={i === 0 ? 'Event Poster' : `Photo ${i}`}
+                  aria-label={hasPoster && i === 0 ? 'Event Poster' : `Photo ${hasPoster ? i : i + 1}`}
                   className={i === index ? 'active' : ''}
                   onClick={() => setIndex(i)}
                 />

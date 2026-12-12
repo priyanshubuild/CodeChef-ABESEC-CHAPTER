@@ -19,6 +19,7 @@ const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
 const EventRegistration = lazy(() => import('./pages/EventRegistration'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
@@ -58,6 +59,7 @@ function App() {
         <Route path="/events/t-error-3" element={<TError3Page />} />
         <Route path="/events/byond-code" element={<ByondCodePage />} />
         <Route path="/events/head-node" element={<HeadNodePage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes></Suspense>
   );

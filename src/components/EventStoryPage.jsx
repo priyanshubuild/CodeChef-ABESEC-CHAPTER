@@ -18,6 +18,7 @@ export default function EventStoryPage({
   const page = useRef(null);
   useReveal(page);
 
+  const triggerRef = useRef(null);
   const [photoIndex, setPhotoIndex] = useState(null);
   const allImages = [
     ...(poster ? [poster] : []),
@@ -25,10 +26,20 @@ export default function EventStoryPage({
     ...gallery,
   ].map((src) => src.replace(/^\//, ''));
 
-  const openPhoto = (src) => {
+  const openIndex = (index, event) => {
+    triggerRef.current = event?.currentTarget ?? null;
+    setPhotoIndex(index);
+  };
+
+  const openPhoto = (src, event) => {
     const clean = src.replace(/^\//, '');
     const found = allImages.indexOf(clean);
-    setPhotoIndex(found >= 0 ? found : 0);
+    openIndex(found >= 0 ? found : 0, event);
+  };
+
+  const closeViewer = () => {
+    setPhotoIndex(null);
+    requestAnimationFrame(() => triggerRef.current?.focus());
   };
 
   const posterOffset = poster ? 1 : 0;
@@ -53,7 +64,7 @@ export default function EventStoryPage({
             <button
               type="button"
               className="event-detail-poster"
-              onClick={() => openPhoto(poster)}
+              onClick={(event) => openPhoto(poster, event)}
               aria-label={`Open ${title}${accent ? ` ${accent}` : ''} poster`}
             >
               <img src={poster} alt={`${title}${accent ? ` ${accent}` : ''} poster`} decoding="async" />
@@ -71,7 +82,7 @@ export default function EventStoryPage({
               <button
                 type="button"
                 className="event-story-media"
-                onClick={() => setPhotoIndex(posterOffset + index)}
+                onClick={(event) => openIndex(posterOffset + index, event)}
                 aria-label={`Open ${title} photo ${index + 1}`}
               >
                 <img
@@ -102,7 +113,7 @@ export default function EventStoryPage({
                   type="button"
                   key={src}
                   className="event-detail-thumb"
-                  onClick={() => setPhotoIndex(posterOffset + sections.length + index)}
+                  onClick={(event) => openIndex(posterOffset + sections.length + index, event)}
                   aria-label={`Open ${title} gallery photo ${index + 1}`}
                 >
                   <img src={src} alt={`${title} event moment ${index + 1}`} loading="lazy" decoding="async" />
@@ -119,7 +130,8 @@ export default function EventStoryPage({
             images={allImages}
             initialIndex={photoIndex}
             title={accent ? `${title} ${accent}` : title}
-            onClose={() => setPhotoIndex(null)}
+            hasPoster={Boolean(poster)}
+            onClose={closeViewer}
           />
         </Suspense>
       )}

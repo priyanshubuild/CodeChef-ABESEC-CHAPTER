@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { CONTACT_URL } from '../config/api';
+import useLenis from '../hooks/useLenis';
 
 export default function ContactPage() {
+  useLenis();
   const [status, setStatus] = useState({ type: '', text: '' });
   const [loading, setLoading] = useState(false);
 
@@ -18,9 +20,10 @@ export default function ContactPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(values),
       });
-      const data = await response.json();
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || 'Message could not be sent.');
+      const isJson = response.headers.get('content-type')?.includes('application/json');
+      const data = isJson ? await response.json() : null;
+      if (!response.ok || !data?.success) {
+        throw new Error(data?.message || 'Contact service is currently unavailable.');
       }
       setStatus({ type: 'success', text: 'Your message was sent. Thank you!' });
       form.reset();

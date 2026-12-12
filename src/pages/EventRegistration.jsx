@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
 
 import { API_URL } from '../config/api';
+import ChapterNav from '../components/ChapterNav';
 
 export default function EventRegistration() {
   const { eventId } = useParams();
@@ -21,26 +22,26 @@ export default function EventRegistration() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    fetchEvent();
-  }, [eventId]);
-
-  const fetchEvent = async () => {
+  const fetchEvent = useCallback(async () => {
     try {
       const response = await axios.get(`${API_URL}/events/${eventId}`);
       setEvent(response.data.event);
-    } catch (err) {
+    } catch {
       setError('Failed to load event details');
     }
-  };
+  }, [eventId]);
+
+  useEffect(() => {
+    fetchEvent();
+  }, [fetchEvent]);
 
   const handleTeamSizeChange = (size) => {
     setTeamSize(size);
-    if (size > 1) {
-      setTeamMembers(Array(size - 1).fill({ name: '', email: '', contact: '' }));
-    } else {
-      setTeamMembers([]);
-    }
+    setTeamMembers((prev) =>
+      size > 1
+        ? Array.from({ length: size - 1 }, (_, i) => prev[i] || { name: '', email: '', contact: '' })
+        : []
+    );
   };
 
   const handleChange = (e) => {
@@ -176,31 +177,34 @@ export default function EventRegistration() {
 
   if (!event) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-600">Loading...</div>
+      <div className="portal-page min-h-screen flex items-center justify-center">
+        <ChapterNav />
+        <div className="portal-muted text-lg">Loading event details…</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4">
-      <div className="max-w-3xl mx-auto">
-        <div className="bg-white rounded-2xl shadow-lg p-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">{event.title}</h1>
-          <p className="text-gray-600 mb-6">{event.description}</p>
+    <div className="portal-page min-h-screen">
+      <ChapterNav />
+      <div className="portal-shell max-w-3xl mx-auto">
+        <div className="portal-card">
+          <span className="eyebrow">EVENT REGISTRATION</span>
+          <h1 className="portal-title mb-2">{event.title}</h1>
+          <p className="portal-muted mb-6">{event.description}</p>
           
           {event.registration_fee > 0 && (
-            <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <p className="text-blue-900 font-semibold">
+            <div className="portal-subcard mb-6">
+              <p className="portal-accent font-semibold">
                 Registration Fee: ₹{event.registration_fee}
               </p>
               {event.qr_code_image && (
                 <div className="mt-4">
-                  <p className="text-sm text-blue-700 mb-2">Scan to pay:</p>
+                  <p className="text-sm portal-muted mb-2">Scan to pay:</p>
                   <img 
                     src={event.qr_code_image} 
                     alt="Payment QR Code" 
-                    className="w-48 h-48 object-contain bg-white rounded-lg border"
+                    className="w-48 h-48 object-contain bg-white rounded-xl border border-white/20"
                   />
                 </div>
               )}
@@ -208,20 +212,20 @@ export default function EventRegistration() {
           )}
 
           {error && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-red-600 text-sm font-medium">{error}</p>
+            <div className="portal-alert mb-6">
+              <p className="text-sm font-medium">{error}</p>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="portal-form space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="portal-label block mb-2">
                 Team Size (Max: {event.max_team_size})
               </label>
               <select
                 value={teamSize}
                 onChange={(e) => handleTeamSizeChange(Number(e.target.value))}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900"
+                className="portal-input w-full"
                 required
               >
                 {Array.from({ length: event.max_team_size }, (_, i) => i + 1).map((size) => (
@@ -232,12 +236,12 @@ export default function EventRegistration() {
               </select>
             </div>
 
-            <div className="border-t pt-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Team Leader Details</h3>
+            <div className="portal-divider pt-6">
+              <h3 className="portal-section-heading mb-4">Team Leader Details</h3>
               
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="portal-label block mb-2">
                     Full Name *
                   </label>
                   <input
@@ -246,13 +250,13 @@ export default function EventRegistration() {
                     value={formData.teamLeaderName}
                     onChange={handleChange}
                     required
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900"
+                    className="portal-input w-full"
                     placeholder="Enter your full name"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="portal-label block mb-2">
                     Email (@abes.ac.in) *
                   </label>
                   <input
@@ -261,13 +265,13 @@ export default function EventRegistration() {
                     value={formData.teamLeaderEmail}
                     onChange={handleChange}
                     required
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900"
+                    className="portal-input w-full"
                     placeholder="your.email@abes.ac.in"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="portal-label block mb-2">
                     Contact Number (10 digits) *
                   </label>
                   <input
@@ -278,7 +282,7 @@ export default function EventRegistration() {
                     required
                     pattern="\d{10}"
                     maxLength="10"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900"
+                    className="portal-input w-full"
                     placeholder="9876543210"
                   />
                 </div>
@@ -286,12 +290,12 @@ export default function EventRegistration() {
             </div>
 
             {teamMembers.length > 0 && (
-              <div className="border-t pt-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Team Members</h3>
+              <div className="portal-divider pt-6">
+                <h3 className="portal-section-heading mb-4">Team Members</h3>
                 
                 {teamMembers.map((member, index) => (
-                  <div key={index} className="mb-6 p-4 bg-gray-50 rounded-lg">
-                    <h4 className="font-medium text-gray-700 mb-3">Member {index + 1}</h4>
+                  <div key={index} className="portal-subcard mb-4">
+                    <h4 className="portal-label mb-3">Member {index + 1}</h4>
                     
                     <div className="space-y-4">
                       <input
@@ -300,7 +304,7 @@ export default function EventRegistration() {
                         value={member.name}
                         onChange={(e) => handleMemberChange(index, 'name', e.target.value)}
                         required
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900"
+                        className="portal-input w-full"
                       />
                       
                       <input
@@ -309,7 +313,7 @@ export default function EventRegistration() {
                         value={member.email}
                         onChange={(e) => handleMemberChange(index, 'email', e.target.value)}
                         required
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900"
+                        className="portal-input w-full"
                       />
                       
                       <input
@@ -320,7 +324,7 @@ export default function EventRegistration() {
                         required
                         pattern="\d{10}"
                         maxLength="10"
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900"
+                        className="portal-input w-full"
                       />
                     </div>
                   </div>
@@ -329,12 +333,12 @@ export default function EventRegistration() {
             )}
 
             {event.registration_fee > 0 && (
-              <div className="border-t pt-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Payment Details</h3>
+              <div className="portal-divider pt-6">
+                <h3 className="portal-section-heading mb-4">Payment Details</h3>
                 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="portal-label block mb-2">
                       Payment Screenshot (Images Only) *
                     </label>
                     <input
@@ -342,15 +346,15 @@ export default function EventRegistration() {
                       onChange={handleFileChange}
                       accept="image/jpeg,image/jpg,image/png"
                       required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900"
+                      className="portal-input w-full"
                     />
-                    <p className="mt-1 text-xs text-gray-500">
+                    <p className="mt-2 text-xs portal-muted">
                       Only JPEG, JPG, PNG images allowed. Max size: 5MB. PDFs are not accepted.
                     </p>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="portal-label block mb-2">
                       Transaction ID *
                     </label>
                     <input
@@ -359,7 +363,7 @@ export default function EventRegistration() {
                       value={formData.transactionId}
                       onChange={handleChange}
                       required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-900"
+                      className="portal-input w-full"
                       placeholder="Enter UPI Transaction ID"
                     />
                   </div>
@@ -367,11 +371,11 @@ export default function EventRegistration() {
               </div>
             )}
 
-            <div className="flex gap-4 pt-6">
+            <div className="flex flex-wrap gap-3 pt-4">
               <button
                 type="button"
                 onClick={() => navigate('/')}
-                className="flex-1 px-6 py-3 border border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 transition-all"
+                className="text-link flex-1"
               >
                 Cancel
               </button>
@@ -379,9 +383,9 @@ export default function EventRegistration() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 focus:ring-4 focus:ring-blue-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="button-link flex-1"
               >
-                {loading ? 'Submitting...' : 'Submit Registration'}
+                {loading ? 'Submitting…' : 'Submit Registration ↗'}
               </button>
             </div>
           </form>

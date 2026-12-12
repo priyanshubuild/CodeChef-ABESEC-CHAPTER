@@ -6,24 +6,33 @@ const DOT_SIZE = 3.02;
 const IVORY = '#ffffff';
 const COPPER = '#ff7838';
 
-function makeDot(color, highlight = false) {
+const PALETTES = {
+  ivory: { base: IVORY, topRim: 'rgba(255,255,255,.72)', mid: 'rgba(255,255,255,.10)', bottom: 'rgba(255,255,255,0)', stroke: 'rgba(255,255,255,.48)' },
+  pearl: { base: '#ffe2aa', topRim: 'rgba(255,250,235,.78)', mid: 'rgba(255,220,160,.15)', bottom: 'rgba(220,120,40,.12)', stroke: 'rgba(255,245,220,.55)' },
+  copper: { base: COPPER, topRim: 'rgba(255,196,142,.28)', mid: 'rgba(255,120,56,0)', bottom: 'rgba(154,42,4,.24)', stroke: 'rgba(255,196,142,.30)' },
+  gold: { base: '#ffb247', topRim: 'rgba(255,235,180,.55)', mid: 'rgba(255,180,70,.05)', bottom: 'rgba(180,82,12,.22)', stroke: 'rgba(255,236,188,.50)' },
+  sienna: { base: '#d94d1a', topRim: 'rgba(255,152,96,.25)', mid: 'rgba(217,77,26,0)', bottom: 'rgba(110,24,4,.34)', stroke: 'rgba(255,168,118,.24)' },
+  star: { base: '#fff5e4', topRim: 'rgba(255,255,255,.88)', mid: 'rgba(255,225,185,.18)', bottom: 'rgba(255,140,68,.18)', stroke: 'rgba(255,255,255,.70)' },
+};
+
+function makeDot(variant) {
+  const palette = PALETTES[variant] || PALETTES.ivory;
   const sprite = document.createElement('canvas');
   sprite.width = sprite.height = 32;
   const ink = sprite.getContext('2d');
-  ink.fillStyle = highlight ? '#fff0cf' : color;
+  ink.fillStyle = palette.base;
   ink.beginPath();
   ink.roundRect(0, 0, 32, 32, 10);
   ink.fill();
-  // A tiny specular edge, baked once so the animation does no per-dot blur work.
   const sheen = ink.createLinearGradient(0, 0, 29, 32);
-  sheen.addColorStop(0, 'rgba(255,255,255,.7)');
-  sheen.addColorStop(.28, 'rgba(255,255,255,.1)');
-  sheen.addColorStop(1, 'rgba(255,255,255,0)');
+  sheen.addColorStop(0, palette.topRim);
+  sheen.addColorStop(.36, palette.mid);
+  sheen.addColorStop(1, palette.bottom);
   ink.fillStyle = sheen;
   ink.beginPath();
   ink.roundRect(0, 0, 32, 32, 10);
   ink.fill();
-  ink.strokeStyle = 'rgba(255,255,255,.48)';
+  ink.strokeStyle = palette.stroke;
   ink.lineWidth = 2;
   ink.beginPath();
   ink.moveTo(7, 8);
@@ -63,8 +72,12 @@ export default function ParticleMotto({ reduced }) {
     let inViewport = true;
     let visible = document.visibilityState === 'visible';
     const sprites = {
-      [IVORY]: makeDot(IVORY), [COPPER]: makeDot(COPPER),
-      pearl: makeDot(IVORY, true), ember: makeDot(COPPER, true),
+      ivory: makeDot('ivory'),
+      pearl: makeDot('pearl'),
+      copper: makeDot('copper'),
+      gold: makeDot('gold'),
+      sienna: makeDot('sienna'),
+      star: makeDot('star'),
     };
 
     const paint = () => {
@@ -146,15 +159,42 @@ export default function ParticleMotto({ reduced }) {
       const pen = mask.getContext('2d', { willReadFrequently: true });
       if (maskScale !== 1) pen.scale(maskScale, maskScale);
       pen.textBaseline = 'alphabetic';
-      for (const line of title.querySelectorAll('.motto-line')) {
+      const tittleZones = [];
+      let periodZone = null;
+      const lines = [...title.querySelectorAll('.motto-line')];
+      for (let li = 0; li < lines.length; li++) {
+        const line = lines[li];
         const rect = line.getBoundingClientRect();
         const style = getComputedStyle(line);
         pen.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
         if ('letterSpacing' in pen) pen.letterSpacing = style.letterSpacing;
         const metrics = pen.measureText(line.textContent);
         const ink = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
+        const x0 = rect.left - box.left;
+        const baseline = rect.top - box.top + (rect.height - ink) / 2 + metrics.actualBoundingBoxAscent;
         pen.fillStyle = style.color;
-        pen.fillText(line.textContent, rect.left - box.left, rect.top - box.top + (rect.height - ink) / 2 + metrics.actualBoundingBoxAscent);
+        pen.fillText(line.textContent, x0, baseline);
+        // Track the floating dots on 'i' in Coding / Growing and the closing '.' in Together.
+        const text = line.textContent;
+        if (text === 'Coding' || text === 'Growing') {
+          const prefix = text === 'Coding' ? 'Cod' : 'Grow';
+          tittleZones.push({
+            minX: x0 + pen.measureText(prefix).width - 1,
+            maxX: x0 + pen.measureText(`${prefix}i`).width + 1,
+            maxY: baseline - metrics.actualBoundingBoxAscent * .64,
+            minY: baseline - metrics.actualBoundingBoxAscent * 1.15,
+          });
+        } else if (li === lines.length - 1 && text.endsWith('.')) {
+          const baseWidth = pen.measureText(text.slice(0, -1)).width;
+          periodZone = {
+            minX: x0 + baseWidth + 1,
+            maxX: x0 + metrics.width + 2,
+            minY: baseline - metrics.actualBoundingBoxAscent * .4,
+            maxY: baseline + metrics.actualBoundingBoxDescent + 2,
+            cx: x0 + (baseWidth + metrics.width) * .5,
+            cy: baseline - metrics.actualBoundingBoxAscent * .11,
+          };
+        }
       }
       const { data, width, height } = pen.getImageData(0, 0, mask.width, mask.height);
       const alphaThreshold = mobile ? 92 : 110;
@@ -167,14 +207,42 @@ export default function ParticleMotto({ reduced }) {
           const coverage = data[px + 3];
           if (coverage < alphaThreshold) continue;
           const copper = data[px] > data[px + 1] * 1.15;
-          const glint = Math.sin(x * 1.57 + y * 2.41) > .989;
           const hashX = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
           const hashY = Math.sin(x * 269.5 + y * 183.3) * 21431.9847;
+          const rnd = hashX - Math.floor(hashX);
+          const wave = Math.sin(x * .065 + y * .085);
+          let sprite = 'ivory';
+
+          if (!copper) {
+            const inTittle = tittleZones.some((z) => x >= z.minX && x <= z.maxX && y >= z.minY && y <= z.maxY);
+            if (inTittle) {
+              sprite = rnd > .52 ? 'copper' : 'gold';
+            } else if (rnd > .962) {
+              sprite = 'pearl';
+            } else if (rnd > .946) {
+              sprite = 'gold';
+            }
+          } else {
+            const inPeriod = periodZone && x >= periodZone.minX && x <= periodZone.maxX && y >= periodZone.minY && y <= periodZone.maxY;
+            if (inPeriod) {
+              const dist = Math.hypot(x - periodZone.cx, y - periodZone.cy);
+              sprite = dist < spacing * 1.15 ? 'star' : 'gold';
+            } else if (rnd > .968) {
+              sprite = 'star';
+            } else if (rnd > .845 || (wave > .66 && rnd > .64)) {
+              sprite = 'gold';
+            } else if (rnd < .075 || (wave < -.68 && rnd < .24)) {
+              sprite = 'sienna';
+            } else {
+              sprite = 'copper';
+            }
+          }
+
           next.push({ x, y, homeX: x, homeY: y, vx: 0, vy: 0,
-            scatterX: (hashX - Math.floor(hashX)) * 2 - 1,
+            scatterX: rnd * 2 - 1,
             scatterY: (hashY - Math.floor(hashY)) * 2 - 1,
-            weight: .7 + (hashX - Math.floor(hashX)) * .75,
-            sprite: glint ? (copper ? 'ember' : 'pearl') : (copper ? COPPER : IVORY) });
+            weight: .7 + rnd * .75,
+            sprite });
         }
       }
       particles.current = next;
@@ -234,11 +302,17 @@ export default function ParticleMotto({ reduced }) {
         lastScatter = now;
       }
     };
+    const press = (event) => {
+      if (event.pointerType === 'touch') return;
+      refreshBox();
+      position(event);
+      scatter(1.22);
+    };
     const touchStart = (event) => {
       if (!event.touches.length) return;
       refreshBox();
       position(event.touches[0]);
-      scatter(.92);
+      scatter(.98);
     };
     const touchMove = (event) => {
       if (!event.touches.length) return;
@@ -283,6 +357,7 @@ export default function ParticleMotto({ reduced }) {
     document.addEventListener('visibilitychange', resumeIfVisible);
     title.addEventListener('pointerenter', enter);
     title.addEventListener('pointermove', hover);
+    title.addEventListener('pointerdown', press);
     title.addEventListener('pointerleave', leave);
     title.addEventListener('wheel', wheel, { passive: true });
     title.addEventListener('touchstart', touchStart, { passive: true });
@@ -299,6 +374,7 @@ export default function ParticleMotto({ reduced }) {
       document.removeEventListener('visibilitychange', resumeIfVisible);
       title.removeEventListener('pointerenter', enter);
       title.removeEventListener('pointermove', hover);
+      title.removeEventListener('pointerdown', press);
       title.removeEventListener('pointerleave', leave);
       title.removeEventListener('wheel', wheel);
       title.removeEventListener('touchstart', touchStart);

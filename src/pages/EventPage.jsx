@@ -1,9 +1,11 @@
 import { useRef } from 'react';
 import EventShowcase from '../components/EventShowcase';
 import { events } from '../data/chapter';
+import useLenis from '../hooks/useLenis';
 import useReveal from '../hooks/useReveal';
 
 export default function EventPage() {
+  useLenis();
   const page = useRef(null);
   useReveal(page);
   return <main ref={page} className="site-page events-page showcase-page">

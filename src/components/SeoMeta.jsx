@@ -26,7 +26,7 @@ function setMeta(attribute, key, content) {
 export default function SeoMeta() {
   const { pathname } = useLocation();
   useEffect(() => {
-    const path = pathname.replace(/\/$/, '') || '/';
+    const path = pathname.toLowerCase().replace(/\/$/, '') || '/';
     const event = events.find(([, url]) => url === path);
     const [title, description] = event
       ? [`${event[0]} | CodeChef ABESEC`, eventDetails[path].description]

@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { team, alumni } from '../data/chapter';
+import useLenis from '../hooks/useLenis';
 import useReveal from '../hooks/useReveal';
 
 function Portrait({ person, index, alumniCard = false }) {
@@ -11,6 +12,7 @@ function Portrait({ person, index, alumniCard = false }) {
 }
 
 export default function TeamPage() {
+  useLenis();
   const page = useRef(null);
   useReveal(page);
   return <main ref={page} className="site-page showcase-page team-page">
