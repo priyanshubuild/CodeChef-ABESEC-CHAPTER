@@ -213,12 +213,31 @@ body, button, input, textarea { font-family: inherit; }
   -webkit-mask-image: radial-gradient(ellipse 95% 78% at 50% 48%, #000 15%, transparent 100%);
   mask-image: radial-gradient(ellipse 95% 78% at 50% 48%, #000 15%, transparent 100%);
 }
-#main-content > * { position: relative; z-index: 1; }
+#main-content > *:not(.cursor-aura) { position: relative; z-index: 1; }
+.cursor-aura {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 460px;
+  height: 460px;
+  margin: -230px 0 0 -230px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(255, 134, 68, .105) 0%, rgba(255, 168, 110, .035) 38%, transparent 70%);
+  will-change: transform, opacity;
+  transition: opacity .35s ease;
+}
 .sequence-stage::before { content: none; }
 .sequence-image { z-index: 1; will-change: transform; contain: layout style; }
 .sequence-intro { will-change: transform, opacity; }
 @media (max-width: 700px) {
   #main-content::before { --grid-size: 72px; }
+  .cursor-aura { display: none; }
+}
+@media (pointer: coarse), (hover: none), (prefers-reduced-motion: reduce) {
+  .cursor-aura { display: none; }
 }
 
 /* The chapter motto leads the opening, with a calm hierarchy beside the laptop. */
