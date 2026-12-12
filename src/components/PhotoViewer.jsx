@@ -51,7 +51,12 @@ export default function PhotoViewer({ images, initialIndex, title, onClose }) {
     >
       <div className="photo-viewer-shell">
         <div className="photo-viewer-top">
-          <span>{title} <span className="photo-viewer-separator">/</span> {index === 0 ? 'Event poster' : 'From the event'}</span>
+          <div className="photo-viewer-meta">
+            <span className="photo-viewer-title">{title}</span>
+            <span className="photo-viewer-sub">
+              {index === 0 ? 'Event Poster' : `Moment ${index} of ${images.length - 1}`}
+            </span>
+          </div>
           <button type="button" className="photo-viewer-close" onClick={dismiss} aria-label="Close image viewer">
             Close <span aria-hidden="true">×</span>
           </button>
@@ -60,25 +65,44 @@ export default function PhotoViewer({ images, initialIndex, title, onClose }) {
           {images.length > 1 && (
             <button type="button" className="photo-viewer-step previous" onClick={() => move(-1)} aria-label="Previous image">←</button>
           )}
-          <AnimatePresence mode="wait" initial={false}>
-            <MotionImage
-              key={images[index]}
-              src={`/${images[index]}`}
-              alt={index === 0 ? `${title} event poster` : `${title} event photo ${index}`}
-              decoding="async"
-              initial={reducedMotion ? false : { opacity: 0, scale: .97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 1.015 }}
-              transition={{ duration: reducedMotion ? 0 : .2, ease: [0.22, 1, 0.36, 1] }}
-            />
-          </AnimatePresence>
+          <div className="photo-viewer-frame">
+            <AnimatePresence mode="wait" initial={false}>
+              <MotionImage
+                key={images[index]}
+                src={`/${images[index]}`}
+                alt={index === 0 ? `${title} event poster` : `${title} event photo ${index}`}
+                decoding="async"
+                initial={reducedMotion ? false : { opacity: 0, scale: .975 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 1.015 }}
+                transition={{ duration: reducedMotion ? 0 : .2, ease: [0.22, 1, 0.36, 1] }}
+              />
+            </AnimatePresence>
+          </div>
           {images.length > 1 && (
             <button type="button" className="photo-viewer-step next" onClick={() => move(1)} aria-label="Next image">→</button>
           )}
         </div>
         <div className="photo-viewer-bottom">
-          <span>THE CHAPTER ARCHIVE</span>
-          <span>Use ← → to explore</span>
+          <span className="photo-viewer-counter">
+            {String(index + 1).padStart(2, '0')} <span className="photo-viewer-separator">/</span> {String(images.length).padStart(2, '0')}
+          </span>
+          {images.length > 1 && (
+            <div className="photo-viewer-dots" role="tablist" aria-label="Select photo">
+              {images.map((src, i) => (
+                <button
+                  key={src}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === index}
+                  aria-label={i === 0 ? 'Event Poster' : `Photo ${i}`}
+                  className={i === index ? 'active' : ''}
+                  onClick={() => setIndex(i)}
+                />
+              ))}
+            </div>
+          )}
+          <span className="photo-viewer-hint">← → Navigate</span>
         </div>
       </div>
     </dialog>
