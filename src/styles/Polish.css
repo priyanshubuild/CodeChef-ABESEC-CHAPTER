@@ -2047,8 +2047,9 @@ textarea {
 
 .event-dialog-cover {
   position: relative;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: auto;
   aspect-ratio: 1;
@@ -2067,9 +2068,13 @@ textarea {
 
 .event-dialog-cover img {
   position: relative;
+  display: block;
   width: 100%;
   height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
+  object-position: center;
   border-radius: 12px;
   transition: transform .35s cubic-bezier(.22, 1, .36, 1);
 }
@@ -2160,47 +2165,50 @@ textarea {
 .photo-viewer {
   position: fixed;
   inset: 0;
-  width: min(1160px, calc(100vw - 44px));
-  height: min(88dvh, 800px);
+  width: 100vw;
+  width: 100dvw;
+  height: 100vh;
+  height: 100dvh;
   max-width: none;
-  max-height: min(90dvh, 840px);
-  margin: auto;
+  max-height: none;
+  margin: 0;
   padding: 0;
   overflow: hidden;
-  border: 1px solid rgba(255, 173, 120, .24);
-  border-radius: 26px;
+  border: 0;
+  border-radius: 0;
   color: #fff;
-  background: linear-gradient(155deg, #211814 0%, #151312 45%, #11100f 100%);
-  box-shadow: inset 0 1px rgba(255, 209, 169, .20), 0 40px 120px #000e;
+  background: radial-gradient(circle at 50% 48%, rgba(255, 120, 56, .08), transparent 62%), rgba(7, 6, 5, .96);
+  box-shadow: none;
   will-change: transform, opacity;
 }
 
 .photo-viewer[open] {
-  animation: event-dialog-in .26s cubic-bezier(.22, 1, .36, 1) both;
+  animation: event-backdrop-in .22s cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .photo-viewer[open].is-closing {
-  animation: event-dialog-out .2s ease-in both;
+  animation: event-backdrop-out .18s ease-in both;
   pointer-events: none;
 }
 
 .photo-viewer::backdrop {
-  background: rgba(5, 4, 3, 0.94);
-  animation: event-backdrop-in .24s ease-out both;
+  background: rgba(4, 3, 3, 0.96);
+  animation: event-backdrop-in .22s ease-out both;
 }
 
 .photo-viewer.is-closing::backdrop {
-  animation: event-backdrop-out .2s ease-in both;
+  animation: event-backdrop-out .18s ease-in both;
 }
 
 .photo-viewer-shell {
   display: flex;
   flex-direction: column;
+  width: 100%;
   height: 100%;
   min-height: 0;
   max-height: none;
-  padding: clamp(18px, 2.4vw, 28px);
-  gap: 14px;
+  padding: max(14px, env(safe-area-inset-top)) clamp(12px, 1.8vw, 22px) max(14px, env(safe-area-inset-bottom));
+  gap: 10px;
 }
 
 .photo-viewer-top {
@@ -2313,10 +2321,10 @@ textarea {
   min-height: 0;
   overflow: hidden;
   padding: 0;
-  border-radius: 18px;
+  border-radius: 0;
   touch-action: pan-y;
   user-select: none;
-  background: radial-gradient(ellipse at center, rgba(255, 120, 56, .07), transparent 68%), #0c0b0a;
+  background: transparent;
 }
 
 .photo-viewer-stage.is-swipeable .photo-viewer-frame {
@@ -2329,7 +2337,7 @@ textarea {
 
 .photo-viewer-frame {
   position: absolute;
-  inset: clamp(18px, 3vw, 32px) clamp(68px, 7vw, 90px);
+  inset: 0 clamp(54px, 4.6vw, 72px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2344,8 +2352,8 @@ textarea {
   object-fit: contain;
   -webkit-user-drag: none;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, .09);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, .78);
+  border: 1px solid rgba(255, 255, 255, .10);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, .82);
   will-change: transform, opacity;
 }
 
@@ -2369,11 +2377,11 @@ textarea {
 }
 
 .photo-viewer-step.previous {
-  left: 16px;
+  left: 6px;
 }
 
 .photo-viewer-step.next {
-  right: 16px;
+  right: 6px;
 }
 
 @keyframes event-dialog-in {
@@ -2415,17 +2423,19 @@ textarea {
   .event-dialog {
     width: calc(100vw - 20px);
     max-height: 92dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border-radius: 22px;
   }
 
   .event-dialog-inner {
-    padding: 18px;
+    padding: 52px 16px 18px;
   }
 
   .dialog-close {
     top: 12px;
-    right: 12px;
-    min-height: 36px;
+    right: 14px;
+    min-height: 34px;
     padding: 4px 12px;
     font-size: 11px;
   }
@@ -2436,11 +2446,13 @@ textarea {
   }
 
   .event-dialog-cover {
-    height: 185px;
-    max-height: 185px;
-    aspect-ratio: auto;
-    padding: 10px;
-    border-radius: 16px;
+    width: min(100%, 268px);
+    height: auto;
+    max-height: none;
+    aspect-ratio: 1;
+    margin: 0 auto;
+    padding: 8px;
+    border-radius: 18px;
   }
 
   .event-dialog-head {
@@ -2490,14 +2502,16 @@ textarea {
   }
 
   .photo-viewer {
-    width: calc(100vw - 16px);
-    height: min(86dvh, 680px);
-    border-radius: 22px;
+    width: 100vw;
+    width: 100dvw;
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
   }
 
   .photo-viewer-shell {
-    padding: 14px;
-    gap: 10px;
+    padding: max(10px, env(safe-area-inset-top)) 6px max(12px, env(safe-area-inset-bottom));
+    gap: 8px;
   }
 
   .photo-viewer-title {
@@ -2510,33 +2524,33 @@ textarea {
 
   .photo-viewer-stage {
     padding: 0;
-    border-radius: 14px;
+    border-radius: 0;
   }
 
   .photo-viewer-frame {
-    inset: 14px 48px;
+    inset: 0;
   }
 
   .photo-viewer-stage img {
-    border-radius: 9px;
+    border-radius: 10px;
   }
 
   .photo-viewer-step {
-    width: 34px;
-    height: 34px;
-    font-size: 16px;
-  }
-
-  .photo-viewer-step.previous {
-    left: 8px;
-  }
-
-  .photo-viewer-step.next {
-    right: 8px;
+    display: none;
   }
 
   .photo-viewer-hint {
     display: none;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) and (max-width: 920px) {
+  .photo-viewer-step {
+    display: none;
+  }
+
+  .photo-viewer-frame {
+    inset: 0;
   }
 }
 

@@ -15,6 +15,7 @@ export default function PhotoViewer({ images, initialIndex, title, hasPoster = t
   const closeTimer = useRef(null);
   const touchStart = useRef(null);
   const lastGestureAt = useRef(0);
+  const draggedRef = useRef(false);
   const [[index, direction], setView] = useState([initialIndex, 0]);
   const [closing, setClosing] = useState(false);
   const reducedMotion = useReducedMotion();
@@ -79,6 +80,21 @@ export default function PhotoViewer({ images, initialIndex, title, hasPoster = t
     }
   };
 
+  const onClickBackdropOrStage = (event) => {
+    if (draggedRef.current) {
+      draggedRef.current = false;
+      return;
+    }
+    const t = event.target;
+    if (
+      t === dialogRef.current ||
+      t.classList?.contains('photo-viewer-stage') ||
+      t.classList?.contains('photo-viewer-frame')
+    ) {
+      dismiss();
+    }
+  };
+
   return (
     <dialog
       ref={dialogRef}
@@ -86,7 +102,7 @@ export default function PhotoViewer({ images, initialIndex, title, hasPoster = t
       data-lenis-prevent=""
       aria-label={`${title} image gallery`}
       onCancel={(event) => { event.preventDefault(); dismiss(); }}
-      onClick={(event) => { if (event.target === dialogRef.current) dismiss(); }}
+      onClick={onClickBackdropOrStage}
       onKeyDown={(event) => {
         if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); }
         if (event.key === 'ArrowRight') { event.preventDefault(); move(1); }
@@ -120,7 +136,9 @@ export default function PhotoViewer({ images, initialIndex, title, hasPoster = t
             drag={canNavigate && !reducedMotion ? 'x' : false}
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={0.32}
+            onDragStart={() => { draggedRef.current = true; }}
             onDragEnd={(_, info) => {
+              window.setTimeout(() => { draggedRef.current = false; }, 60);
               if (!canNavigate) return;
               if (info.offset.x <= -45 || info.velocity.x <= -320) swipeMove(1);
               else if (info.offset.x >= 45 || info.velocity.x >= 320) swipeMove(-1);
