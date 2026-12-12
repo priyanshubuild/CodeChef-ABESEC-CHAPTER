@@ -3,7 +3,15 @@ import { Link } from 'react-router-dom';
 import ParticleMotto from './ParticleMotto';
 
 const LAST = 317;
-const POINTS = [[0, 0], [.08, 12], [.23, 80], [.34, 112], [.43, 142], [.69, 220], [.77, 265], [.82, 275], [.97, 317], [1, 317]];
+const POINTS = [
+  [0, 0],
+  [.14, 62],
+  [.34, 130],
+  [.56, 220],
+  [.69, 265],
+  [.89, 317],
+  [1, 317],
+];
 const MOBILE_QUERY = '(max-width: 700px)';
 
 const frameURL = (index, mobile) =>
@@ -37,9 +45,9 @@ function progressAt(frame) {
 
 function introVisibility(progress, mobile, reduced) {
   if (reduced) return 1;
-  // Hold the wide motto while the lid is closed; fade as it rises into the type.
-  const start = mobile ? .065 : .085;
-  const end = mobile ? .17 : .19;
+  // Hold the wide motto while the lid is closed; fade smoothly as it opens toward the headline.
+  const start = mobile ? .045 : .06;
+  const end = mobile ? .14 : .16;
   const t = clamp((progress - start) / (end - start), 0, 1);
   return 1 - t * t * (3 - 2 * t);
 }
@@ -105,6 +113,7 @@ export default function SequenceHero() {
 
     let targetFrame = 0;
     let renderedFrame = 0;
+    let currentProgress = 0;
     let drawnKey = -1;
     let direction = 1;
     let active = true;
@@ -113,6 +122,7 @@ export default function SequenceHero() {
     let lastTime = 0;
     let lastIntroKey = '';
     let lastCorrection = '';
+    let lastExitKey = '';
 
     // Cached geometry updated by ResizeObserver so the scroll/rAF loop does zero forced layouts.
     let scrollRange = Math.max(1, sectionEl.offsetHeight - (sectionEl.firstElementChild?.clientHeight || window.innerHeight));
@@ -148,12 +158,8 @@ export default function SequenceHero() {
 
     const draw = (force = false) => {
       if (disposed) return;
-      const first = Math.floor(renderedFrame);
-      const second = Math.min(LAST, first + 1);
       const nearest = clamp(Math.round(renderedFrame), 0, LAST);
-      const blending = renderedFrame >= 297 && bitmaps.has(first) && bitmaps.has(second);
-
-      let primary = blending ? first : (bitmaps.has(nearest) ? nearest : undefined);
+      let primary = bitmaps.has(nearest) ? nearest : undefined;
       if (primary === undefined && bitmaps.size) {
         let bestDist = Infinity;
         for (const key of bitmaps.keys()) {
@@ -164,8 +170,7 @@ export default function SequenceHero() {
       if (primary === undefined) return;
       if (renderedFrame === 0 && !bitmaps.has(0)) return;
 
-      const frameKey = blending ? renderedFrame : primary;
-      if (!force && drawnKey === frameKey) return;
+      if (!force && drawnKey === primary) return;
 
       const w = canvasEl.width;
       const h = canvasEl.height;
@@ -173,16 +178,11 @@ export default function SequenceHero() {
       context.imageSmoothingQuality = 'high';
       context.clearRect(0, 0, w, h);
       context.drawImage(bitmaps.get(primary).image, 0, 0, w, h);
-      if (blending) {
-        context.globalAlpha = renderedFrame - first;
-        context.drawImage(bitmaps.get(second).image, 0, 0, w, h);
-        context.globalAlpha = 1;
-      }
       if (posterEl && posterEl.style.display !== 'none') {
         posterEl.style.opacity = '0';
         posterEl.style.display = 'none';
       }
-      drawnKey = frameKey;
+      drawnKey = primary;
     };
 
     const decodeBlob = async (index, blob) => {
@@ -295,9 +295,9 @@ export default function SequenceHero() {
       }
     };
 
-    const syncOverlays = (frame) => {
-      const progress = progressAt(frame);
-      const opacity = introVisibility(progress, mobile, false);
+    const syncOverlays = (frame, progress) => {
+      const frameProgress = progressAt(frame);
+      const opacity = introVisibility(frameProgress, mobile, false);
       const opacityKey = opacity.toFixed(3);
       if (introEl && opacityKey !== lastIntroKey) {
         lastIntroKey = opacityKey;
@@ -312,6 +312,15 @@ export default function SequenceHero() {
           lastCorrection = corr;
           artworkEl.style.setProperty('--sequence-correction', corr);
         }
+        // After the lid shuts flat at 89%, soften scale & opacity gently across 91%-100% for a seamless sticky handoff.
+        const exitT = clamp((progress - .91) / .09, 0, 1);
+        const easedExit = exitT * exitT * (3 - 2 * exitT);
+        const exitKey = easedExit.toFixed(3);
+        if (exitKey !== lastExitKey) {
+          lastExitKey = exitKey;
+          artworkEl.style.setProperty('--sequence-exit-scale', (1 - easedExit * .035).toFixed(4));
+          artworkEl.style.setProperty('--sequence-exit-opacity', (1 - easedExit * .42).toFixed(3));
+        }
       }
     };
 
@@ -325,13 +334,13 @@ export default function SequenceHero() {
       if (Math.abs(diff) < 0.015) {
         renderedFrame = targetFrame;
       } else {
-        const speed = mobile ? 11.5 : 14.5;
-        const maxStep = (mobile ? 170 : 240) * dt;
+        const speed = mobile ? 20 : 28;
+        const maxStep = (mobile ? 320 : 480) * dt;
         const rawStep = diff * (1 - Math.exp(-speed * dt));
         renderedFrame += clamp(rawStep, -maxStep, maxStep);
       }
 
-      syncOverlays(renderedFrame);
+      syncOverlays(renderedFrame, currentProgress);
       warmLocalWindow();
       draw();
 
@@ -352,12 +361,13 @@ export default function SequenceHero() {
     const onScroll = () => {
       if (!active || !pageVisible) return;
       const rectTop = sectionEl.getBoundingClientRect().top;
-      const nextProgress = clamp(-rectTop / scrollRange, 0, 1);
-      const nextTarget = frameAt(nextProgress);
+      currentProgress = clamp(-rectTop / scrollRange, 0, 1);
+      const nextTarget = frameAt(currentProgress);
       if (nextTarget !== targetFrame) {
         direction = nextTarget >= targetFrame ? 1 : -1;
         targetFrame = nextTarget;
       }
+      syncOverlays(renderedFrame, currentProgress);
       ensureLoop();
       pump();
     };
@@ -440,11 +450,11 @@ export default function SequenceHero() {
     window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('visibilitychange', visibilityChange);
     // Sync initial scroll position immediately (snap if reloading mid-page) and start warmup.
-    const initialProgress = clamp(-sectionEl.getBoundingClientRect().top / scrollRange, 0, 1);
-    const initialFrame = frameAt(initialProgress);
+    currentProgress = clamp(-sectionEl.getBoundingClientRect().top / scrollRange, 0, 1);
+    const initialFrame = frameAt(currentProgress);
     targetFrame = initialFrame;
     renderedFrame = initialFrame;
-    syncOverlays(initialFrame);
+    syncOverlays(initialFrame, currentProgress);
     pump();
 
     return () => {
