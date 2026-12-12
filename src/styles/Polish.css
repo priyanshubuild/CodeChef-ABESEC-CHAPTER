@@ -253,7 +253,7 @@ body, button, input, textarea { font-family: inherit; }
   -webkit-text-fill-color: transparent;
 }
 .sequence-tagline:not(.motto-ready) > .motto-line.sequence-tagline-accent { --preview-dot: #ff7838; }
-.sequence-tagline { position: relative; width: max-content; max-width: 100%; cursor: crosshair; }
+.sequence-tagline { position: relative; width: max-content; max-width: 100%; cursor: crosshair; touch-action: pan-y; }
 .sequence-tagline:focus-visible { outline: 2px solid #e6aa80; outline-offset: 8px; border-radius: 6px; }
 .sequence-tagline.motto-ready > .motto-line {
   opacity: 0;
