@@ -8,11 +8,10 @@ Official web platform for **CodeChef ABESEC** — the student programming chapte
 
 | Route | View | Notes |
 | --- | --- | --- |
-| `/` | Home | 318-frame WebP MacBook scroll sequence, interactive copper/gold `ParticleMotto`, featured events, team & achievements previews |
+| `/` | Home | 318-frame WebP MacBook scroll sequence, interactive copper/gold `ParticleMotto`, featured events, ways to get involved, and a team preview |
 | `/events` | Events Archive | Full chapter archive with quick-preview modal & lightbox viewer |
 | `/events/:slug` | Event Story Pages | Narrative & photography galleries for `codeclash-2024`, `rust-ed`, `once-upon-a-crime`, `t-error-3`, `byond-code`, and `head-node` |
 | `/team` | Team & Alumni | Current chapter roster and 2020–2025 cohorts |
-| `/achievements` | Achievements | Member milestones across fellowships, exams, and engineering roles |
 | `/contact` | Contact | Direct chapter channels and contact form (`/api/contact`) |
 | `/login`, `/register` | Member Auth | `@abes.ac.in` account access backed by `backend/` |
 | `/event-registration/:eventId` | Event Registration | Protected team/solo registration & UPI receipt upload |

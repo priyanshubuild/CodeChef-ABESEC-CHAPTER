@@ -1,7 +1,7 @@
 import { Link, NavLink } from 'react-router-dom';
 import logo from '../assets/logo_svg.svg';
 
-const links = [['Home', '/'], ['Events', '/events'], ['Team', '/team'], ['Achievements', '/achievements'], ['Contact', '/contact']];
+const links = [['Home', '/'], ['Events', '/events'], ['Team', '/team'], ['Contact', '/contact']];
 export default function ChapterNav() {
   return <header className="chapter-nav">
     <Link to="/" className="chapter-brand" aria-label="CodeChef ABESEC home"><img src={logo} alt="CodeChef ABESEC Chapter" /></Link>
