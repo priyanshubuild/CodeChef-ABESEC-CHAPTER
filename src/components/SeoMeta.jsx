@@ -6,7 +6,7 @@ import { eventDetails } from '../data/eventDetails';
 const SITE = 'https://cc.priyanshugupta.com';
 const DEFAULT_IMAGE = '/event-posters/clash-of-coders.webp';
 const pages = {
-  '/': ['CodeChef ABESEC — Coding Together, Growing Together', 'Join CodeChef ABESEC at ABES Engineering College, Ghaziabad. Explore coding competitions, workshops, and our team.'],
+  '/': ['CodeChef ABESEC — Coding Together, Growing Together', 'Join CodeChef ABESEC at ABES Engineering College, Ghaziabad. Explore coding competitions, campus workshops, and the team behind the chapter.'],
   '/events': ['Events | CodeChef ABESEC', 'Explore CodeChef ABESEC competitions, workshops, and community events, with posters and photographs from the chapter archive.'],
   '/team': ['Team | CodeChef ABESEC', 'Meet the students and alumni behind CodeChef ABESEC at ABES Engineering College, Ghaziabad.'],
   '/contact': ['Contact | CodeChef ABESEC', 'Get in touch with the CodeChef ABESEC chapter for events, collaborations, and community questions.'],
