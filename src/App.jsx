@@ -6,7 +6,6 @@ import HomePage from './pages/HomePage';
 const EventPage = lazy(() => import('./pages/EventPage'));
 const TeamPage = lazy(() => import('./pages/TeamPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
-const AchievementsPage = lazy(() => import('./pages/AchievementsPage'));
 
 const CodeClash2024Page = lazy(() => import('./pages/CodeClash2024Page'));
 const RustEdPage = lazy(() => import('./pages/RustEdPage'));
@@ -51,7 +50,6 @@ function App() {
         <Route path="/events" element={<EventPage />} />
         <Route path="/team" element={<TeamPage />} />
         <Route path="/contact" element={<ContactPage />} />
-        <Route path="/achievements" element={<AchievementsPage />} />
 
         <Route path="/events/codeclash-2024" element={<CodeClash2024Page />} />
         <Route path="/events/rust-ed" element={<RustEdPage />} />

@@ -24,7 +24,6 @@ export default function Footer() {
           <Link to="/">Home</Link>
           <Link to="/events">Events</Link>
           <Link to="/team">Team</Link>
-          <Link to="/achievements">Achievements</Link>
           <Link to="/contact">Contact</Link>
         </nav>
         <div className="footer-connect">

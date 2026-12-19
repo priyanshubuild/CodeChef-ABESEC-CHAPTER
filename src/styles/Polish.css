@@ -2617,8 +2617,9 @@ textarea {
 
 .home-events .event-frame .event-image {
   position: relative;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   aspect-ratio: 1.23;
   border-radius: 15px;
   background: #151413;
@@ -2636,9 +2637,13 @@ textarea {
 }
 
 .home-events .event-frame .event-image img {
+  display: block;
   width: 100%;
   height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
+  object-position: center;
   filter: none;
   transition: transform .42s cubic-bezier(.22, 1, .36, 1);
 }
@@ -2667,39 +2672,65 @@ textarea {
   color: #ffad78;
 }
 
-/* All five destinations stay visible inside one thumb-friendly dock. */
+/* All four destinations stay evenly spaced inside one thumb-friendly dock. */
+@media (min-width: 901px) {
+  .chapter-nav .glass-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(96px, 1fr));
+    gap: 4px;
+    width: max-content;
+  }
+
+  .chapter-nav .glass-nav a {
+    width: 100%;
+    padding: 0 22px;
+  }
+}
+
 @media (max-width: 900px) {
+  .people-showcase-images {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .home-profile:nth-child(even) {
+    transform: none;
+  }
+
+  .home-profile:nth-child(even):hover,
+  .home-profile:nth-child(even):focus-visible {
+    transform: translateY(-8px);
+  }
+
   .chapter-nav .nav-toggle {
     display: none;
   }
 
   .chapter-nav .glass-nav {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     position: fixed;
     top: auto;
     right: auto;
-    bottom: max(16px, calc(env(safe-area-inset-bottom) + 8px));
+    bottom: max(10px, env(safe-area-inset-bottom));
     left: 50%;
-    flex-direction: row;
     align-items: center;
-    justify-content: space-between;
-    width: min(570px, calc(100vw - 16px));
+    width: min(460px, calc(100vw - 16px));
     max-width: none;
-    padding: 6px;
-    gap: 2px;
+    padding: 4px 5px;
+    gap: 4px;
     transform: translateX(-50%);
     overflow: hidden;
     border-radius: 999px;
   }
 
   .chapter-nav .glass-nav a {
-    flex: 0 1 auto;
     min-width: 0;
-    width: auto;
+    width: 100%;
     min-height: 44px;
     justify-content: center;
-    padding: 0 clamp(5px, 1.6vw, 12px);
-    font-size: clamp(10px, 2.9vw, 13px);
+    padding: 0 clamp(6px, 2vw, 14px);
+    font-size: clamp(11.5px, 3.2vw, 13.5px);
     line-height: 1.1;
     text-align: center;
     white-space: nowrap;
@@ -2707,50 +2738,37 @@ textarea {
   }
 
   .chapter-nav .glass-nav a.active {
-    flex-shrink: 0;
-    min-width: clamp(66px, 18vw, 90px);
-    padding-inline: 12px;
+    min-width: 0;
+    padding-inline: clamp(6px, 2vw, 14px);
     border-radius: 999px;
   }
 
-  .chapter-nav .glass-nav a:nth-child(4) {
-    letter-spacing: -.025em;
-  }
-}
-
-@media (min-width: 601px) and (max-width: 900px) {
-
-  .chapter-nav .glass-nav a,
-  .chapter-nav .glass-nav a.active {
-    flex: 0 0 90px;
-    width: 90px;
-    min-width: 90px;
-    padding-inline: 0;
+  .site-footer {
+    padding-bottom: calc(108px + env(safe-area-inset-bottom));
   }
 
-  .chapter-nav .glass-nav a:nth-child(4) {
-    flex-basis: 107px;
-    width: 107px;
-    min-width: 107px;
+  .portal-page {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+
+  .site-section,
+  .event-archive,
+  .team-collection,
+  .alumni-collection,
+  .achievements-collection {
+    scroll-margin-top: 84px;
   }
 }
 
 @media (max-width: 600px) {
   .chapter-nav .glass-nav {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1.35fr 1fr;
-    justify-content: normal;
+    width: min(420px, calc(100vw - 16px));
+    gap: 2px;
   }
 
   .chapter-nav .glass-nav a,
   .chapter-nav .glass-nav a.active {
-    width: 100%;
-    min-width: 0;
-    padding-inline: 0;
-  }
-
-  .chapter-nav .glass-nav a:nth-child(4) {
-    letter-spacing: -.055em;
+    padding-inline: 4px;
   }
 
   .sequence-tagline {
@@ -2776,7 +2794,7 @@ textarea {
 
   .home-events .featured-events .event-image,
   .home-events .featured-events .event-tile:first-child .event-image {
-    aspect-ratio: 1.16;
+    aspect-ratio: 1;
   }
 
   .home-events .event-caption h3 {
@@ -2805,17 +2823,18 @@ textarea {
   }
 
   .site-footer .footer-main {
-    padding-bottom: 55px;
+    padding-bottom: 50px;
   }
 
   .site-footer {
-    padding-bottom: calc(115px + env(safe-area-inset-bottom));
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
   }
 }
 
 /* Keep mobile chrome light with a restrained dock blur and zero card/image blur passes. */
 @media (max-width: 700px) {
   .chapter-nav .chapter-brand {
+    background: linear-gradient(145deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02)), #181615;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -2827,13 +2846,16 @@ textarea {
 }
 
 @media (max-width: 370px) {
-  .chapter-nav .glass-nav a {
-    font-size: 10.5px;
+  .chapter-nav .glass-nav {
+    width: calc(100vw - 14px);
+    padding: 4px;
+    gap: 2px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .chapter-nav .glass-nav a:nth-child(4) {
-    font-size: 10px;
-    letter-spacing: -.045em;
+  .chapter-nav .glass-nav a {
+    font-size: 12px;
+    padding-inline: 2px;
   }
 
   .sequence-intro {
@@ -2849,17 +2871,23 @@ textarea {
   .sequence-intro p.sequence-tagline-subtitle {
     font-size: 17px;
   }
+
+  .event-dialog-cover {
+    width: min(100%, 212px);
+  }
 }
 
 @media (max-width: 700px) {
   .sequence-hero {
-    height: 440svh;
+    height: 250svh;
   }
 
   .sequence-image {
     width: 125vw;
+    top: auto;
+    bottom: clamp(78px, 12svh, 138px);
     left: 50%;
-    transform: translate(calc(-50% - var(--sequence-correction, 0vw)), -23%) scale(var(--sequence-exit-scale, 1));
+    transform: translate(calc(-50% - var(--sequence-correction, 0vw)), var(--sequence-lift, 0svh)) scale(var(--sequence-exit-scale, 1));
     opacity: var(--sequence-exit-opacity, 1);
   }
 
@@ -2883,6 +2911,33 @@ textarea {
   }
 }
 
+@media (max-width: 700px) and (max-height: 700px) {
+  .sequence-intro {
+    top: 76px;
+  }
+
+  .sequence-intro h1.sequence-tagline {
+    font-size: clamp(38px, 12.5vw, 54px);
+    margin-bottom: 10px;
+  }
+
+  .sequence-intro p.sequence-tagline-subtitle {
+    font-size: clamp(16px, 4.4vw, 19px);
+    margin-bottom: 14px;
+  }
+
+  .sequence-intro .text-link {
+    min-height: 42px;
+    padding: 8px 18px;
+    font-size: 13px;
+  }
+
+  .sequence-image {
+    width: 112vw;
+    bottom: 66px;
+  }
+}
+
 @media (max-width: 440px) {
   .event-archive .archive-grid {
     grid-template-columns: 1fr;
@@ -2892,7 +2947,7 @@ textarea {
   .event-archive .event-frame .event-image,
   .event-archive .event-tile:first-child .event-image,
   .event-archive .event-tile:last-child .event-image {
-    aspect-ratio: 1.12;
+    aspect-ratio: 1;
   }
 
   .event-archive .event-caption {
@@ -2986,11 +3041,10 @@ textarea {
     border-radius: 18px;
   }
 
-  .home-events .event-frame,
   .home-events .featured-events .event-image,
   .home-events .featured-events .event-tile:first-child .event-image {
     border-radius: 13px;
-    aspect-ratio: 1.16;
+    aspect-ratio: 1;
   }
 
   .home-events .event-frame-action {
@@ -3088,33 +3142,37 @@ textarea {
 
   .portrait-info,
   .portrait-alumni .portrait-info {
-    min-height: 83px;
-    padding: 10px 11px 12px;
+    min-height: 76px;
+    padding: 10px 10px 12px;
     flex-direction: row;
     align-items: flex-end;
     gap: 4px;
   }
 
+  .portrait-info > div {
+    min-width: 0;
+    flex: 1;
+  }
+
   .portrait-info h3,
   .portrait-alumni .portrait-info h3 {
-    font-size: clamp(15px, 4vw, 18px);
-    line-height: 1.1;
+    margin-top: 4px;
+    font-size: clamp(14.5px, 3.9vw, 18px);
+    line-height: 1.14;
     overflow-wrap: normal;
   }
 
   .portrait-info span {
-    font-size: 10px;
-    letter-spacing: .03em;
-  }
-
-  .home-profile-info small {
+    display: block;
     font-size: 9.5px;
+    line-height: 1.25;
+    letter-spacing: .03em;
   }
 
   .portrait-info a,
   .portrait-alumni .portrait-info a {
-    width: 40px;
-    height: 44px;
+    width: 30px;
+    height: 36px;
     border: 0;
     background: none;
     box-shadow: none;
@@ -3167,11 +3225,28 @@ textarea {
   }
 
   .home-profile {
-    height: clamp(180px, 50vw, 235px);
+    height: clamp(210px, 56vw, 270px);
   }
 
   .home-profile-info {
-    min-height: 65px;
+    min-height: 62px;
+    padding: 28px 9px 10px;
+  }
+
+  .home-profile-info > span:first-child {
+    min-width: 0;
+  }
+
+  .home-profile-info small {
+    font-size: 9px;
+    line-height: 1.15;
+    margin-bottom: 3px;
+  }
+
+  .home-profile-info strong {
+    font-size: clamp(12.5px, 3.4vw, 14px);
+    line-height: 1.15;
+    overflow-wrap: break-word;
   }
 
   .achievement-preview {
@@ -3334,33 +3409,37 @@ textarea {
 
   .portrait-info,
   .portrait-alumni .portrait-info {
-    min-height: 83px;
-    padding: 10px 11px 12px;
+    min-height: 76px;
+    padding: 10px 10px 12px;
     flex-direction: row;
     align-items: flex-end;
     gap: 4px;
   }
 
+  .portrait-info > div {
+    min-width: 0;
+    flex: 1;
+  }
+
   .portrait-info h3,
   .portrait-alumni .portrait-info h3 {
-    font-size: clamp(15px, 4vw, 18px);
-    line-height: 1.1;
+    margin-top: 4px;
+    font-size: clamp(14.5px, 3.9vw, 18px);
+    line-height: 1.14;
     overflow-wrap: normal;
   }
 
   .portrait-info span {
-    font-size: 10px;
-    letter-spacing: .03em;
-  }
-
-  .home-profile-info small {
+    display: block;
     font-size: 9.5px;
+    line-height: 1.25;
+    letter-spacing: .03em;
   }
 
   .portrait-info a,
   .portrait-alumni .portrait-info a {
-    width: 40px;
-    height: 44px;
+    width: 30px;
+    height: 36px;
     border: 0;
     background: none;
     box-shadow: none;
@@ -3575,8 +3654,8 @@ textarea {
 
   .portrait-info a,
   .portrait-alumni .portrait-info a {
-    width: 40px;
-    height: 44px;
+    width: 30px;
+    height: 36px;
     border: 0;
     background: none;
     box-shadow: none;
@@ -3857,6 +3936,7 @@ textarea {
 }
 
 .contact-social a {
+  gap: 8px;
   min-height: 40px;
   padding: 8px 16px;
   font-size: 13px;

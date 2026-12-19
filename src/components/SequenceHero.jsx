@@ -123,6 +123,7 @@ export default function SequenceHero() {
     let lastIntroKey = '';
     let lastCorrection = '';
     let lastExitKey = '';
+    let lastLiftKey = '';
 
     // Cached geometry updated by ResizeObserver so the scroll/rAF loop does zero forced layouts.
     let scrollRange = Math.max(1, sectionEl.offsetHeight - (sectionEl.firstElementChild?.clientHeight || window.innerHeight));
@@ -312,6 +313,17 @@ export default function SequenceHero() {
           lastCorrection = corr;
           artworkEl.style.setProperty('--sequence-correction', corr);
         }
+        // On narrow screens, glide the laptop up toward viewport center as the motto fades out.
+        let liftVal = '0svh';
+        if (mobile) {
+          const liftT = clamp((frameProgress - .04) / .18, 0, 1);
+          const easedLift = liftT * liftT * (3 - 2 * liftT);
+          liftVal = `${(-21 * easedLift).toFixed(2)}svh`;
+        }
+        if (liftVal !== lastLiftKey) {
+          lastLiftKey = liftVal;
+          artworkEl.style.setProperty('--sequence-lift', liftVal);
+        }
         // After the lid shuts flat at 89%, soften scale & opacity gently across 91%-100% for a seamless sticky handoff.
         const exitT = clamp((progress - .91) / .09, 0, 1);
         const easedExit = exitT * exitT * (3 - 2 * exitT);
@@ -416,6 +428,7 @@ export default function SequenceHero() {
         missing.clear();
         retries.clear();
         drawnKey = -1;
+        lastLiftKey = '';
         if (posterEl) {
           posterEl.style.display = '';
           posterEl.style.opacity = '1';
